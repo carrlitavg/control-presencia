@@ -7,6 +7,7 @@ out/
 .jar
 .class
 .zip
+schedules/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
