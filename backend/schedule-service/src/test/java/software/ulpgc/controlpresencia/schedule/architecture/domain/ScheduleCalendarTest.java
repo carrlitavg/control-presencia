@@ -26,6 +26,11 @@ class ScheduleCalendarTest {
         assertEquals(List.of(morning()), calendarWith(List.of()).slotsOn(monday()));
     }
 
+    @Test
+    void should_stop_working_a_day_when_a_forbidding_rule_is_added() {
+        assertEquals(List.of(), calendarWith(List.of(allowing())).add(forbidding()).slotsOn(monday()));
+    }
+
     private ScheduleCalendar calendarWith(List<WorkingDayRule> rules) {
         return new ScheduleCalendar(office(), rules);
     }

@@ -5,6 +5,7 @@ import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ScheduleCalendar {
     private final Schedule schedule;
@@ -20,6 +21,14 @@ public class ScheduleCalendar {
             return List.of();
         }
         return schedule.slotsOn(date);
+    }
+
+    public ScheduleCalendar add(WorkingDayRule rule) {
+        return new ScheduleCalendar(schedule, rulesWith(rule));
+    }
+
+    private List<WorkingDayRule> rulesWith(WorkingDayRule rule) {
+        return Stream.concat(rules.stream(), Stream.of(rule)).toList();
     }
 
     private boolean isWorkingDay(LocalDate date) {
