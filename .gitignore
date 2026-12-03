@@ -8,6 +8,8 @@ out/
 .class
 .zip
 schedules/
+employees/
+teams/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
