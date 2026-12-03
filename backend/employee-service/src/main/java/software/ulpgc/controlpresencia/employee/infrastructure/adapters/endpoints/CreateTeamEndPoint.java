@@ -1,0 +1,22 @@
+package software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints;
+
+import io.javalin.http.Context;
+import io.javalin.http.Handler;
+import software.ulpgc.controlpresencia.employee.architecture.usecases.CreateTeamUseCase;
+
+public class CreateTeamEndPoint implements Handler {
+    private final CreateTeamUseCase useCase;
+
+    public CreateTeamEndPoint(CreateTeamUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @Override
+    public void handle(Context context) {
+        context.result(useCase.execute(nameOf(context)));
+    }
+
+    private String nameOf(Context context) {
+        return context.queryParam("name");
+    }
+}
