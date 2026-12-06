@@ -13,6 +13,11 @@ public class RegisterEmployeeEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
+        if (nameOf(context) == null) {
+            context.status(400);
+            context.result("Name is required");
+            return;
+        }
         context.result(useCase.execute(nameOf(context)));
     }
 
