@@ -1,7 +1,6 @@
 package software.ulpgc.controlpresencia.assignment.infrastructure.adapters;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleAssignmentNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.model.ScheduleAssignment;
 import software.ulpgc.controlpresencia.assignment.architecture.ports.ScheduleAssignmentStore;
@@ -10,15 +9,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
 public class FileScheduleAssignmentStore implements ScheduleAssignmentStore {
     private final Path folder;
-    private final Gson gson = new GsonBuilder()
-            .registerTypeAdapter(LocalDate.class, new LocalDateConverter())
-            .create();
+    private final Gson gson = ScheduleAssignmentGson.create();
 
     public FileScheduleAssignmentStore(Path folder) {
         this.folder = folder;
