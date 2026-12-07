@@ -23,4 +23,11 @@ class ScheduleAssignmentTest {
                 new ScheduleAssignment("a1", "s1", "t1", AssigneeType.Team, LocalDate.of(2027, 1, 1)),
                 new ScheduleAssignment("a1", "s1", "t1", AssigneeType.Team, LocalDate.of(2027, 1, 1)));
     }
+
+    @Test
+    void should_say_if_it_is_for_an_assignee() {
+        ScheduleAssignment assignment = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1));
+        assertTrue(assignment.isFor("e1"));
+        assertFalse(assignment.isFor("e2"));
+    }
 }
