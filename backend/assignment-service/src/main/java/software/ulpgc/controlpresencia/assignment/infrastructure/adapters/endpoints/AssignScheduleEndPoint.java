@@ -1,0 +1,42 @@
+package software.ulpgc.controlpresencia.assignment.infrastructure.adapters.endpoints;
+
+import io.javalin.http.Context;
+import io.javalin.http.Handler;
+import software.ulpgc.controlpresencia.assignment.architecture.model.AssigneeType;
+import software.ulpgc.controlpresencia.assignment.architecture.usecases.AssignScheduleUseCase;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
+public class AssignScheduleEndPoint implements Handler {
+    private final AssignScheduleUseCase useCase;
+
+    public AssignScheduleEndPoint(AssignScheduleUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @Override
+    public void handle(Context context) {
+        try {
+            context.result(useCase.execute(required(context, "schedule"), required(context, "assignee"), typeOf(context), sinceOf(context)));
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            context.status(400);
+            context.result(e.getMessage());
+        }
+    }
+
+    private AssigneeType typeOf(Context context) {
+        return AssigneeType.valueOf(required(context, "type"));
+    }
+
+    private LocalDate sinceOf(Context context) {
+        return LocalDate.parse(required(context, "since"));
+    }
+
+    private String required(Context context, String name) {
+        if (context.queryParam(name) == null) {
+            throw new IllegalArgumentException(name + " is required");
+        }
+        return context.queryParam(name);
+    }
+}
