@@ -13,8 +13,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FileScheduleAssignmentStoreTest {
-    private static final ScheduleAssignment ANA = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1));
-    private static final ScheduleAssignment KITCHEN = new ScheduleAssignment("a2", "s2", "t1", AssigneeType.Team, LocalDate.of(2027, 3, 15));
+    private static final ScheduleAssignment ANA = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31));
+    private static final ScheduleAssignment KITCHEN = new ScheduleAssignment("a2", "s2", "t1", AssigneeType.Team, LocalDate.of(2027, 3, 15), LocalDate.of(2027, 6, 30));
 
     @TempDir
     Path folder;

@@ -18,7 +18,7 @@ public class AssignScheduleEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.result(useCase.execute(required(context, "schedule"), required(context, "assignee"), typeOf(context), sinceOf(context)));
+            context.result(useCase.execute(required(context, "schedule"), required(context, "assignee"), typeOf(context), sinceOf(context), untilOf(context)));
         } catch (IllegalArgumentException | DateTimeParseException e) {
             context.status(400);
             context.result(e.getMessage());
@@ -31,6 +31,10 @@ public class AssignScheduleEndPoint implements Handler {
 
     private LocalDate sinceOf(Context context) {
         return LocalDate.parse(required(context, "since"));
+    }
+
+    private LocalDate untilOf(Context context) {
+        return LocalDate.parse(required(context, "until"));
     }
 
     private String required(Context context, String name) {

@@ -18,7 +18,7 @@ class UnassignScheduleUseCaseTest {
     @Test
     void should_remove_the_assignment() {
         MemoryStore store = new MemoryStore();
-        store.save(new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1)));
+        store.save(new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31)));
         new UnassignScheduleUseCase(store).execute("a1");
         assertEquals(List.of(), store.loadAll());
     }

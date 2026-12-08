@@ -15,12 +15,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ViewScheduleAssignmentsUseCaseTest {
     private static final LocalDate JANUARY_FIRST = LocalDate.of(2027, 1, 1);
+    private static final LocalDate DECEMBER_LAST = LocalDate.of(2027, 12, 31);
 
     @Test
     void should_return_only_the_assignments_of_the_assignee() {
         MemoryStore store = new MemoryStore();
-        ScheduleAssignment ana = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, JANUARY_FIRST);
-        ScheduleAssignment kitchen = new ScheduleAssignment("a2", "s2", "t1", AssigneeType.Team, JANUARY_FIRST);
+        ScheduleAssignment ana = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, JANUARY_FIRST, DECEMBER_LAST);
+        ScheduleAssignment kitchen = new ScheduleAssignment("a2", "s2", "t1", AssigneeType.Team, JANUARY_FIRST, DECEMBER_LAST);
         store.save(ana);
         store.save(kitchen);
         assertEquals(List.of(ana), new ViewScheduleAssignmentsUseCase(store).execute("e1"));

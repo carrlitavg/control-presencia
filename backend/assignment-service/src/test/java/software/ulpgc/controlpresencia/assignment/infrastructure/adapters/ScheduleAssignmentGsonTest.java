@@ -13,7 +13,7 @@ class ScheduleAssignmentGsonTest {
     @Test
     void should_read_back_the_assignment_it_wrote() {
         Gson gson = ScheduleAssignmentGson.create();
-        ScheduleAssignment assignment = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1));
+        ScheduleAssignment assignment = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31));
         assertEquals(assignment, gson.fromJson(gson.toJson(assignment), ScheduleAssignment.class));
     }
 }

@@ -14,8 +14,8 @@ public class AssignScheduleUseCase {
         this.store = store;
     }
 
-    public String execute(String scheduleId, String assigneeId, AssigneeType assigneeType, LocalDate since) {
-        ScheduleAssignment assignment = new ScheduleAssignment(UUID.randomUUID().toString(), scheduleId, assigneeId, assigneeType, since);
+    public String execute(String scheduleId, String assigneeId, AssigneeType assigneeType, LocalDate since, LocalDate until) {
+        ScheduleAssignment assignment = new ScheduleAssignment(UUID.randomUUID().toString(), scheduleId, assigneeId, assigneeType, since, until);
         store.save(assignment);
         return assignment.id();
     }
