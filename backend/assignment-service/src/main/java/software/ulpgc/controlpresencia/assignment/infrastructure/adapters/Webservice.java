@@ -10,13 +10,15 @@ public class Webservice {
     private final Handler assignSchedule;
     private final Handler viewScheduleAssignments;
     private final Handler unassignSchedule;
+    private final Handler viewAssignedSchedule;
 
-    public Webservice(String host, int port, Handler assignSchedule, Handler viewScheduleAssignments, Handler unassignSchedule) {
+    public Webservice(String host, int port, Handler assignSchedule, Handler viewScheduleAssignments, Handler unassignSchedule, Handler viewAssignedSchedule) {
         this.host = host;
         this.port = port;
         this.assignSchedule = assignSchedule;
         this.viewScheduleAssignments = viewScheduleAssignments;
         this.unassignSchedule = unassignSchedule;
+        this.viewAssignedSchedule = viewAssignedSchedule;
     }
 
     public void start() {
@@ -27,5 +29,6 @@ public class Webservice {
         config.routes.post("/schedule-assignments", assignSchedule);
         config.routes.get("/schedule-assignments", viewScheduleAssignments);
         config.routes.delete("/schedule-assignments/{id}", unassignSchedule);
+        config.routes.get("/schedule-assignments/current", viewAssignedSchedule);
     }
 }
