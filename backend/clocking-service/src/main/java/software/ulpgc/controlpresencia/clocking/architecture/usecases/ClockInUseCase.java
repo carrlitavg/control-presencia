@@ -1,14 +1,13 @@
 package software.ulpgc.controlpresencia.clocking.architecture.usecases;
 
 import software.ulpgc.controlpresencia.clocking.architecture.domain.AlreadyClockedInException;
+import software.ulpgc.controlpresencia.clocking.architecture.domain.ClockingHistory;
 import software.ulpgc.controlpresencia.clocking.architecture.domain.EmployeeNotFoundException;
 import software.ulpgc.controlpresencia.clocking.architecture.model.Clocking;
-import software.ulpgc.controlpresencia.clocking.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.clocking.architecture.ports.ClockingStore;
 import software.ulpgc.controlpresencia.clocking.architecture.ports.EmployeeClient;
 
 import java.time.ZonedDateTime;
-import java.util.Comparator;
 import java.util.UUID;
 
 public class ClockInUseCase {
@@ -35,16 +34,12 @@ public class ClockInUseCase {
     }
 
     private void checkNotClockedIn(String employeeId) {
-        if (isClockedIn(employeeId)) {
+        if (historyOf(employeeId).isClockedIn()) {
             throw new AlreadyClockedInException("Employee already clocked in: " + employeeId);
         }
     }
 
-    private boolean isClockedIn(String employeeId) {
-        return store.loadAll().stream()
-                .filter(clocking -> clocking.employeeId().equals(employeeId))
-                .max(Comparator.comparing(Clocking::moment))
-                .map(clocking -> clocking.type() == ClockingType.In)
-                .orElse(false);
+    private ClockingHistory historyOf(String employeeId) {
+        return ClockingHistory.of(employeeId, store.loadAll());
     }
 }
