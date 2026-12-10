@@ -11,6 +11,7 @@ schedules/
 employees/
 teams/
 schedule-assignments/
+clockings/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
