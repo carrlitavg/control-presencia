@@ -1,10 +1,12 @@
 package software.ulpgc.controlpresencia.timechange.architecture.model;
 
 import org.junit.jupiter.api.Test;
+import software.ulpgc.controlpresencia.timechange.architecture.domain.InvalidWorkPeriodException;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
+import static java.time.Duration.ZERO;
 import static java.time.Duration.ofHours;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -31,6 +33,16 @@ class WorkPeriodTest {
     @Test
     void the_night_the_clocks_go_forward_should_last_7_hours() {
         assertEquals(ofHours(7), WorkPeriod.between(at(2026, 3, 28, 22), at(2026, 3, 29, 6)).duration());
+    }
+
+    @Test
+    void a_period_that_ends_before_it_starts_should_throw_invalid_work_period_exception() {
+        assertThrows(InvalidWorkPeriodException.class, () -> WorkPeriod.between(at(2026, 12, 14, 15), at(2026, 12, 14, 8)));
+    }
+
+    @Test
+    void a_period_of_zero_minutes_should_be_allowed() {
+        assertEquals(ZERO, WorkPeriod.between(at(2026, 12, 14, 8), at(2026, 12, 14, 8)).duration());
     }
 
     private static ZonedDateTime at(int year, int month, int day, int hour) {
