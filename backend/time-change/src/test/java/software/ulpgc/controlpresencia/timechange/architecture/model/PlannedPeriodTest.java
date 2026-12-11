@@ -42,6 +42,12 @@ class PlannedPeriodTest {
         assertEquals(LocalTime.of(3, 30), period.start().toLocalTime());
     }
 
+    @Test
+    void the_clock_duration_should_not_see_the_time_change() {
+        assertEquals(ofHours(8), planned(LocalDate.of(2026, 10, 24), "22:00", "06:00").clockDuration());
+        assertEquals(ofHours(8), planned(LocalDate.of(2026, 3, 28), "22:00", "06:00").clockDuration());
+    }
+
     private static PlannedPeriod planned(LocalDate date, String start, String end) {
         return new PlannedPeriod(date, LocalTime.parse(start), LocalTime.parse(end), MADRID);
     }
