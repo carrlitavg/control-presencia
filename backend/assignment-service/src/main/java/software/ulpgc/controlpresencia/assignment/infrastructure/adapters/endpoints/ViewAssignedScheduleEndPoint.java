@@ -5,6 +5,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.DateOutOfPeriodException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotAssignedException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.ViewAssignedScheduleUseCase;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.ScheduleAssignmentGson;
 
@@ -25,6 +26,9 @@ public class ViewAssignedScheduleEndPoint implements Handler {
             context.result(gson.toJson(useCase.execute(required(context, "assignee"), dateOf(context))));
         } catch (ScheduleNotAssignedException | DateOutOfPeriodException e) {
             context.status(404);
+            context.result(e.getMessage());
+        } catch (ServiceUnavailableException e) {
+            context.status(503);
             context.result(e.getMessage());
         } catch (IllegalArgumentException | DateTimeParseException e) {
             context.status(400);
