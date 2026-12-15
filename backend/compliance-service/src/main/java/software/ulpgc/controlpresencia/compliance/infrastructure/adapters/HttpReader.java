@@ -1,0 +1,37 @@
+package software.ulpgc.controlpresencia.compliance.infrastructure.adapters;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+
+public class HttpReader {
+    private final String address;
+    private final HttpClient client = HttpClient.newHttpClient();
+
+    public HttpReader(String address) {
+        this.address = address;
+    }
+
+    public HttpResponse<String> get(String path) {
+        try {
+            return client.send(requestOf(path), HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String encoded(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private HttpRequest requestOf(String path) {
+        return HttpRequest.newBuilder(URI.create(address + path)).GET().build();
+    }
+}
