@@ -4,6 +4,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.controlpresencia.clocking.architecture.domain.AlreadyClockedInException;
 import software.ulpgc.controlpresencia.clocking.architecture.domain.EmployeeNotFoundException;
+import software.ulpgc.controlpresencia.clocking.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ClockInUseCase;
 
 import java.time.DateTimeException;
@@ -26,6 +27,9 @@ public class ClockInEndPoint implements Handler {
             context.result(e.getMessage());
         } catch (AlreadyClockedInException e) {
             context.status(409);
+            context.result(e.getMessage());
+        } catch (ServiceUnavailableException e) {
+            context.status(503);
             context.result(e.getMessage());
         } catch (IllegalArgumentException | DateTimeException e) {
             context.status(400);
