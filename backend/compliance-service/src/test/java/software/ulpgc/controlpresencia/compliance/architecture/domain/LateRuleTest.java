@@ -1,0 +1,44 @@
+package software.ulpgc.controlpresencia.compliance.architecture.domain;
+
+import org.junit.jupiter.api.Test;
+import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.timechange.architecture.model.PlannedPeriod;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class LateRuleTest {
+    private static final ZoneId CANARY = ZoneId.of("Atlantic/Canary");
+    private static final LocalDate MONDAY = LocalDate.of(2027, 1, 11);
+    private static final List<PlannedPeriod> OFFICE = List.of(new PlannedPeriod(MONDAY, LocalTime.of(8, 0), LocalTime.of(15, 0), CANARY));
+    private final LateRule rule = new LateRule(Duration.ofMinutes(3));
+
+    @Test
+    void clocking_in_within_the_tolerance_should_not_be_late() {
+        assertFalse(rule.detects(OFFICE, day(Clocking.in(at(8, 3)), Clocking.out(at(15, 0)))));
+    }
+
+    @Test
+    void clocking_in_after_the_tolerance_should_be_late() {
+        assertTrue(rule.detects(OFFICE, day(Clocking.in(at(8, 4)), Clocking.out(at(15, 0)))));
+    }
+
+    @Test
+    void working_on_a_day_off_should_not_be_late() {
+        assertFalse(rule.detects(List.of(), day(Clocking.in(at(9, 0)))));
+    }
+
+    private static ClockingDay day(Clocking... clockings) {
+        return new ClockingDay(List.of(clockings));
+    }
+
+    private static ZonedDateTime at(int hour, int minute) {
+        return ZonedDateTime.of(MONDAY, LocalTime.of(hour, minute), CANARY);
+    }
+}
