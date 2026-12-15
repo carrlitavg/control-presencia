@@ -22,13 +22,20 @@ public class DefineScheduleEndPoint implements Handler {
     public void handle(Context context) {
         try {
             context.result(useCase.execute(calendarOf(context)));
-        } catch (JsonParseException | DateTimeParseException e) {
+        } catch (JsonParseException | DateTimeParseException | IllegalArgumentException e) {
             context.status(400);
             context.result(e.getMessage());
         }
     }
 
     private ScheduleCalendar calendarOf(Context context) {
-        return gson.fromJson(context.body(), ScheduleCalendar.class);
+        return named(gson.fromJson(context.body(), ScheduleCalendar.class));
+    }
+
+    private ScheduleCalendar named(ScheduleCalendar calendar) {
+        if (calendar == null || calendar.name() == null) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        return calendar;
     }
 }

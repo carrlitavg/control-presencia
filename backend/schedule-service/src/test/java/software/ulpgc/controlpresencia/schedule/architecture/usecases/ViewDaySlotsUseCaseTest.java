@@ -49,7 +49,7 @@ class ViewDaySlotsUseCaseTest {
     }
 
     private ScheduleCalendar office() {
-        return new ScheduleCalendar(new ContinuousSchedule(morning()),
+        return new ScheduleCalendar("Oficina", new ContinuousSchedule(morning()),
                 List.of(new DaysOfWeekRule(Set.of(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))));
     }
 

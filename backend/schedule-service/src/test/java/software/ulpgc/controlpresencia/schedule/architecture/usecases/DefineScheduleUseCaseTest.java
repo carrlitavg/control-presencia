@@ -37,7 +37,7 @@ class DefineScheduleUseCaseTest {
     }
 
     private ScheduleCalendar office() {
-        return new ScheduleCalendar(new ContinuousSchedule(morning()), List.of());
+        return new ScheduleCalendar("Oficina", new ContinuousSchedule(morning()), List.of());
     }
 
     private TimeSlot morning() {

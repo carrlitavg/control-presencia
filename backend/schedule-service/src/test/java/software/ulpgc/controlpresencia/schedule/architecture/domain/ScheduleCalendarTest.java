@@ -31,8 +31,13 @@ class ScheduleCalendarTest {
         assertEquals(List.of(), calendarWith(List.of(allowing())).add(forbidding()).slotsOn(monday()));
     }
 
+    @Test
+    void should_keep_its_name_when_a_rule_is_added() {
+        assertEquals("Oficina", calendarWith(List.of()).add(forbidding()).name());
+    }
+
     private ScheduleCalendar calendarWith(List<WorkingDayRule> rules) {
-        return new ScheduleCalendar(office(), rules);
+        return new ScheduleCalendar("Oficina", office(), rules);
     }
 
     private WorkingDayRule allowing() {

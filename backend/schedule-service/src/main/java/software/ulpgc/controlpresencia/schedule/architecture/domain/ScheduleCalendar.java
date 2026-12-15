@@ -8,12 +8,18 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class ScheduleCalendar {
+    private final String name;
     private final Schedule schedule;
     private final List<WorkingDayRule> rules;
 
-    public ScheduleCalendar(Schedule schedule, List<WorkingDayRule> rules) {
+    public ScheduleCalendar(String name, Schedule schedule, List<WorkingDayRule> rules) {
+        this.name = name;
         this.schedule = schedule;
         this.rules = rules;
+    }
+
+    public String name() {
+        return name;
     }
 
     public List<TimeSlot> slotsOn(LocalDate date) {
@@ -24,7 +30,7 @@ public class ScheduleCalendar {
     }
 
     public ScheduleCalendar add(WorkingDayRule rule) {
-        return new ScheduleCalendar(schedule, rulesWith(rule));
+        return new ScheduleCalendar(name, schedule, rulesWith(rule));
     }
 
     private List<WorkingDayRule> rulesWith(WorkingDayRule rule) {

@@ -21,10 +21,11 @@ class ScheduleGsonTest {
         ScheduleCalendar calendar = gson.fromJson(gson.toJson(restaurant()), ScheduleCalendar.class);
         assertEquals(List.of(lunch(), dinner()), calendar.slotsOn(LocalDate.of(2026, 12, 2)));
         assertEquals(List.of(), calendar.slotsOn(LocalDate.of(2026, 12, 1)));
+        assertEquals("Restaurante", calendar.name());
     }
 
     private ScheduleCalendar restaurant() {
-        return new ScheduleCalendar(new SplitSchedule(lunch(), dinner()),
+        return new ScheduleCalendar("Restaurante", new SplitSchedule(lunch(), dinner()),
                 List.of(new DaysOfWeekRule(Set.of(WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY))));
     }
 
