@@ -9,12 +9,16 @@ public class Webservice {
     private final int port;
     private final Handler viewDailyReport;
     private final Handler viewPeriodReport;
+    private final Handler viewAllDailyReports;
+    private final Handler viewAllPeriodReports;
 
-    public Webservice(String host, int port, Handler viewDailyReport, Handler viewPeriodReport) {
+    public Webservice(String host, int port, Handler viewDailyReport, Handler viewPeriodReport, Handler viewAllDailyReports, Handler viewAllPeriodReports) {
         this.host = host;
         this.port = port;
         this.viewDailyReport = viewDailyReport;
         this.viewPeriodReport = viewPeriodReport;
+        this.viewAllDailyReports = viewAllDailyReports;
+        this.viewAllPeriodReports = viewAllPeriodReports;
     }
 
     public void start() {
@@ -24,5 +28,7 @@ public class Webservice {
     private void init(JavalinConfig config) {
         config.routes.get("/reports/daily", viewDailyReport);
         config.routes.get("/reports/period", viewPeriodReport);
+        config.routes.get("/reports/daily/all", viewAllDailyReports);
+        config.routes.get("/reports/period/all", viewAllPeriodReports);
     }
 }
