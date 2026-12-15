@@ -1,22 +1,59 @@
 package software.ulpgc.controlpresencia.assignment.architecture.usecases;
 
+import software.ulpgc.controlpresencia.assignment.architecture.domain.EmployeeNotFoundException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotFoundException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.TeamNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.model.AssigneeType;
 import software.ulpgc.controlpresencia.assignment.architecture.model.ScheduleAssignment;
+import software.ulpgc.controlpresencia.assignment.architecture.ports.EmployeeClient;
 import software.ulpgc.controlpresencia.assignment.architecture.ports.ScheduleAssignmentStore;
+import software.ulpgc.controlpresencia.assignment.architecture.ports.ScheduleClient;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
 public class AssignScheduleUseCase {
     private final ScheduleAssignmentStore store;
+    private final ScheduleClient schedules;
+    private final EmployeeClient employees;
 
-    public AssignScheduleUseCase(ScheduleAssignmentStore store) {
+    public AssignScheduleUseCase(ScheduleAssignmentStore store, ScheduleClient schedules, EmployeeClient employees) {
         this.store = store;
+        this.schedules = schedules;
+        this.employees = employees;
     }
 
     public String execute(String scheduleId, String assigneeId, AssigneeType assigneeType, LocalDate since, LocalDate until) {
+        checkScheduleExists(scheduleId);
+        checkAssigneeExists(assigneeId, assigneeType);
         ScheduleAssignment assignment = new ScheduleAssignment(UUID.randomUUID().toString(), scheduleId, assigneeId, assigneeType, since, until);
         store.save(assignment);
         return assignment.id();
+    }
+
+    private void checkScheduleExists(String scheduleId) {
+        if (!schedules.exists(scheduleId)) {
+            throw new ScheduleNotFoundException("Schedule not found: " + scheduleId);
+        }
+    }
+
+    private void checkAssigneeExists(String assigneeId, AssigneeType assigneeType) {
+        if (assigneeType == AssigneeType.Team) {
+            checkTeamExists(assigneeId);
+            return;
+        }
+        checkEmployeeExists(assigneeId);
+    }
+
+    private void checkTeamExists(String teamId) {
+        if (!employees.teamExists(teamId)) {
+            throw new TeamNotFoundException("Team not found: " + teamId);
+        }
+    }
+
+    private void checkEmployeeExists(String employeeId) {
+        if (!employees.exists(employeeId)) {
+            throw new EmployeeNotFoundException("Employee not found: " + employeeId);
+        }
     }
 }
