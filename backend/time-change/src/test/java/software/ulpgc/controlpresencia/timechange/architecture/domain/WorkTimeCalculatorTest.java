@@ -68,6 +68,12 @@ class WorkTimeCalculatorTest {
         assertEquals(ZERO, calculator.timeChange(List.of(planned(2026, 12, 14, "22:00", "06:00"))));
     }
 
+    @Test
+    void the_total_of_a_split_day_should_add_both_periods() {
+        List<WorkPeriod> worked = List.of(worked(2026, 12, 14, 10, 2026, 12, 14, 14), worked(2026, 12, 14, 17, 2026, 12, 14, 21));
+        assertEquals(ofHours(8), calculator.total(worked));
+    }
+
     private static PlannedPeriod planned(int year, int month, int day, String start, String end) {
         return new PlannedPeriod(LocalDate.of(year, month, day), LocalTime.parse(start), LocalTime.parse(end), MADRID);
     }
