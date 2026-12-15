@@ -9,6 +9,10 @@ public record Team(String id, String name, Set<String> members) {
         return new Team(id, name, membersWith(employeeId));
     }
 
+    public boolean hasMember(String employeeId) {
+        return members.contains(employeeId);
+    }
+
     private Set<String> membersWith(String employeeId) {
         return Stream.concat(members.stream(), Stream.of(employeeId)).collect(Collectors.toUnmodifiableSet());
     }

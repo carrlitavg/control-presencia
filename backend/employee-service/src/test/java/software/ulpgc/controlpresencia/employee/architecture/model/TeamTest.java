@@ -20,6 +20,13 @@ class TeamTest {
     }
 
     @Test
+    void should_know_who_is_a_member() {
+        Team kitchen = new Team("t1", "Cocina", Set.of("e1"));
+        assertTrue(kitchen.hasMember("e1"));
+        assertFalse(kitchen.hasMember("e2"));
+    }
+
+    @Test
     void should_not_change_the_original_team() {
         Team kitchen = new Team("t1", "Cocina", Set.of());
         kitchen.add("e1");
