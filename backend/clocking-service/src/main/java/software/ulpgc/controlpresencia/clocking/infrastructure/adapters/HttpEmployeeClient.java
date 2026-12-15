@@ -1,9 +1,9 @@
 package software.ulpgc.controlpresencia.clocking.infrastructure.adapters;
 
+import software.ulpgc.controlpresencia.clocking.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.clocking.architecture.ports.EmployeeClient;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -28,7 +28,7 @@ public class HttpEmployeeClient implements EmployeeClient {
         try {
             return client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            throw new ServiceUnavailableException(address + " is not available");
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
