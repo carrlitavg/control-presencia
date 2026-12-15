@@ -1,10 +1,10 @@
 package software.ulpgc.controlpresencia.assignment.infrastructure.adapters;
 
 import com.google.gson.JsonParser;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.assignment.architecture.ports.EmployeeClient;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -49,7 +49,7 @@ public class HttpEmployeeClient implements EmployeeClient {
         try {
             return client.send(HttpRequest.newBuilder(URI.create(address + path)).GET().build(), HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            throw new ServiceUnavailableException(address + " is not available");
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }

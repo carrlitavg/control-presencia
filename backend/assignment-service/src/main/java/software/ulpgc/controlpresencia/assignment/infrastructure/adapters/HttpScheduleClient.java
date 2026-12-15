@@ -1,9 +1,9 @@
 package software.ulpgc.controlpresencia.assignment.infrastructure.adapters;
 
+import software.ulpgc.controlpresencia.assignment.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.assignment.architecture.ports.ScheduleClient;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -28,7 +28,7 @@ public class HttpScheduleClient implements ScheduleClient {
         try {
             return client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            throw new ServiceUnavailableException(address + " is not available");
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
