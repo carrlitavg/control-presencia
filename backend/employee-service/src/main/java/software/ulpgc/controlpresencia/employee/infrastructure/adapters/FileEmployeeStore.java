@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
 
 public class FileEmployeeStore implements EmployeeStore {
     private final Path folder;
@@ -34,6 +36,22 @@ public class FileEmployeeStore implements EmployeeStore {
             throw new EmployeeNotFoundException("Employee not found: " + id);
         }
         return read(fileOf(id));
+    }
+
+    @Override
+    public List<Employee> loadAll() {
+        if (!Files.exists(folder)) {
+            return List.of();
+        }
+        return files().stream().map(this::read).toList();
+    }
+
+    private List<Path> files() {
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private Employee read(Path file) {

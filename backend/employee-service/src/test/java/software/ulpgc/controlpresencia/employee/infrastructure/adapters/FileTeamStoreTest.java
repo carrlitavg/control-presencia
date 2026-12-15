@@ -6,6 +6,7 @@ import software.ulpgc.controlpresencia.employee.architecture.domain.TeamNotFound
 import software.ulpgc.controlpresencia.employee.architecture.model.Team;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,6 +20,19 @@ class FileTeamStoreTest {
         FileTeamStore store = new FileTeamStore(folder);
         store.save(new Team("t1", "Cocina", Set.of("e1", "e2")));
         assertEquals(new Team("t1", "Cocina", Set.of("e1", "e2")), store.load("t1"));
+    }
+
+    @Test
+    void should_load_all_saved_teams() {
+        FileTeamStore store = new FileTeamStore(folder);
+        store.save(new Team("t1", "Cocina", Set.of()));
+        store.save(new Team("t2", "Sala", Set.of()));
+        assertEquals(2, store.loadAll().size());
+    }
+
+    @Test
+    void should_load_no_teams_when_nothing_was_saved() {
+        assertEquals(List.of(), new FileTeamStore(folder.resolve("empty")).loadAll());
     }
 
     @Test

@@ -5,6 +5,8 @@ import software.ulpgc.controlpresencia.employee.architecture.domain.EmployeeNotF
 import software.ulpgc.controlpresencia.employee.architecture.model.Employee;
 import software.ulpgc.controlpresencia.employee.architecture.ports.EmployeeStore;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ViewEmployeeUseCaseTest {
@@ -29,6 +31,11 @@ class ViewEmployeeUseCaseTest {
                 throw new EmployeeNotFoundException("Employee not found: " + id);
             }
             return new Employee("e1", "Ana");
+        }
+
+        @Override
+        public List<Employee> loadAll() {
+            return List.of(new Employee("e1", "Ana"));
         }
     }
 }

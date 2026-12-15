@@ -9,6 +9,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class FileScheduleStore implements ScheduleStore {
     private final Path folder;
@@ -34,6 +38,26 @@ public class FileScheduleStore implements ScheduleStore {
             throw new ScheduleNotFoundException("Schedule not found: " + id);
         }
         return read(fileOf(id));
+    }
+
+    @Override
+    public Map<String, ScheduleCalendar> loadAll() {
+        if (!Files.exists(folder)) {
+            return Map.of();
+        }
+        return files().stream().collect(Collectors.toMap(this::idOf, this::read));
+    }
+
+    private List<Path> files() {
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private String idOf(Path file) {
+        return file.getFileName().toString().replace(".json", "");
     }
 
     private ScheduleCalendar read(Path file) {

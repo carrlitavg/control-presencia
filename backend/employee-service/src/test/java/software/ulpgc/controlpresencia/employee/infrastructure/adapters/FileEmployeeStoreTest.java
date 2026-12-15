@@ -6,6 +6,7 @@ import software.ulpgc.controlpresencia.employee.architecture.domain.EmployeeNotF
 import software.ulpgc.controlpresencia.employee.architecture.model.Employee;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,6 +19,19 @@ class FileEmployeeStoreTest {
         FileEmployeeStore store = new FileEmployeeStore(folder);
         store.save(new Employee("e1", "Ana"));
         assertEquals(new Employee("e1", "Ana"), store.load("e1"));
+    }
+
+    @Test
+    void should_load_all_saved_employees() {
+        FileEmployeeStore store = new FileEmployeeStore(folder);
+        store.save(new Employee("e1", "Ana"));
+        store.save(new Employee("e2", "Luis"));
+        assertEquals(2, store.loadAll().size());
+    }
+
+    @Test
+    void should_load_no_employees_when_nothing_was_saved() {
+        assertEquals(List.of(), new FileEmployeeStore(folder.resolve("empty")).loadAll());
     }
 
     @Test

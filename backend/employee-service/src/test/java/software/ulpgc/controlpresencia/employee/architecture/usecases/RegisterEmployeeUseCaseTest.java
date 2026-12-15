@@ -5,6 +5,7 @@ import software.ulpgc.controlpresencia.employee.architecture.model.Employee;
 import software.ulpgc.controlpresencia.employee.architecture.ports.EmployeeStore;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,6 +35,11 @@ class RegisterEmployeeUseCaseTest {
         @Override
         public Employee load(String id) {
             return employees.get(id);
+        }
+
+        @Override
+        public List<Employee> loadAll() {
+            return List.copyOf(employees.values());
         }
     }
 }

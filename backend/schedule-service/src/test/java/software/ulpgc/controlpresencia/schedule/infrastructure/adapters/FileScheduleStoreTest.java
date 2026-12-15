@@ -32,6 +32,19 @@ class FileScheduleStoreTest {
     }
 
     @Test
+    void should_load_all_saved_schedules_by_their_id() {
+        store().save("office", office());
+        store().save("shop", office());
+        assertEquals(Set.of("office", "shop"), store().loadAll().keySet());
+        assertEquals("Oficina", store().loadAll().get("office").name());
+    }
+
+    @Test
+    void should_load_no_schedules_when_nothing_was_saved() {
+        assertTrue(new FileScheduleStore(folder.resolve("empty")).loadAll().isEmpty());
+    }
+
+    @Test
     void should_fail_when_the_schedule_does_not_exist() {
         assertThrows(ScheduleNotFoundException.class, () -> store().load("unknown"));
     }
@@ -41,7 +54,7 @@ class FileScheduleStoreTest {
     }
 
     private ScheduleCalendar office() {
-        return new ScheduleCalendar(new ContinuousSchedule(morning()), List.of(
+        return new ScheduleCalendar("Oficina", new ContinuousSchedule(morning()), List.of(
                 new DaysOfWeekRule(Set.of(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)),
                 new HolidaysRule(Set.of(LocalDate.of(2026, 12, 25)))));
     }
