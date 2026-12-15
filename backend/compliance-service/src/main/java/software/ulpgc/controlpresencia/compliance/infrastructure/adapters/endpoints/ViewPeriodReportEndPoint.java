@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.controlpresencia.compliance.architecture.domain.ScheduleNotAssignedException;
+import software.ulpgc.controlpresencia.compliance.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.compliance.architecture.usecases.ViewPeriodReportUseCase;
 import software.ulpgc.controlpresencia.compliance.infrastructure.adapters.ComplianceGson;
 
@@ -25,6 +26,9 @@ public class ViewPeriodReportEndPoint implements Handler {
             context.result(gson.toJson(useCase.execute(required(context, "employee"), dateOf(context, "from"), dateOf(context, "to"), zoneOf(context))));
         } catch (ScheduleNotAssignedException e) {
             context.status(404);
+            context.result(e.getMessage());
+        } catch (ServiceUnavailableException e) {
+            context.status(503);
             context.result(e.getMessage());
         } catch (IllegalArgumentException | DateTimeException e) {
             context.status(400);

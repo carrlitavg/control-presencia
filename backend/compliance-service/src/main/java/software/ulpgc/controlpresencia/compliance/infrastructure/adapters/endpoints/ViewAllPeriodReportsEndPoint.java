@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.compliance.infrastructure.adapters.endpo
 import com.google.gson.Gson;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
+import software.ulpgc.controlpresencia.compliance.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.compliance.architecture.usecases.ViewAllPeriodReportsUseCase;
 import software.ulpgc.controlpresencia.compliance.infrastructure.adapters.ComplianceGson;
 
@@ -22,6 +23,9 @@ public class ViewAllPeriodReportsEndPoint implements Handler {
     public void handle(Context context) {
         try {
             context.result(gson.toJson(useCase.execute(dateOf(context, "from"), dateOf(context, "to"), zoneOf(context))));
+        } catch (ServiceUnavailableException e) {
+            context.status(503);
+            context.result(e.getMessage());
         } catch (IllegalArgumentException | DateTimeException e) {
             context.status(400);
             context.result(e.getMessage());
