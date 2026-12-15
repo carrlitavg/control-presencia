@@ -1,7 +1,8 @@
 package software.ulpgc.controlpresencia.compliance.infrastructure.adapters;
 
+import software.ulpgc.controlpresencia.compliance.architecture.domain.ServiceUnavailableException;
+
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -21,7 +22,7 @@ public class HttpReader {
         try {
             return client.send(requestOf(path), HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            throw new ServiceUnavailableException(address + " is not available");
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
