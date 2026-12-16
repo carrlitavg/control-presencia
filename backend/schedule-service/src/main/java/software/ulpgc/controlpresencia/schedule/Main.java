@@ -6,7 +6,7 @@ import software.ulpgc.controlpresencia.schedule.architecture.usecases.DefineSche
 import software.ulpgc.controlpresencia.schedule.architecture.usecases.ViewAllSchedulesUseCase;
 import software.ulpgc.controlpresencia.schedule.architecture.usecases.ViewDaySlotsUseCase;
 import software.ulpgc.controlpresencia.schedule.architecture.usecases.ViewScheduleUseCase;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.FileScheduleStore;
+import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.Webservice;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.AddHolidayEndPoint;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.DefineScheduleEndPoint;
@@ -28,6 +28,6 @@ public class Main {
     }
 
     private static ScheduleStore store() {
-        return new FileScheduleStore(Path.of("schedules"));
+        return new SqliteScheduleStore(Path.of("schedule.db"));
     }
 }

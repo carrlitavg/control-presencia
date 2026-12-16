@@ -10,8 +10,8 @@ import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewAllTea
 import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewEmployeeTeamsUseCase;
 import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewEmployeeUseCase;
 import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewTeamUseCase;
-import software.ulpgc.controlpresencia.employee.infrastructure.adapters.FileEmployeeStore;
-import software.ulpgc.controlpresencia.employee.infrastructure.adapters.FileTeamStore;
+import software.ulpgc.controlpresencia.employee.infrastructure.adapters.SqliteEmployeeStore;
+import software.ulpgc.controlpresencia.employee.infrastructure.adapters.SqliteTeamStore;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.Webservice;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.AddTeamMemberEndPoint;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.CreateTeamEndPoint;
@@ -39,10 +39,10 @@ public class Main {
     }
 
     private static EmployeeStore employeeStore() {
-        return new FileEmployeeStore(Path.of("employees"));
+        return new SqliteEmployeeStore(Path.of("employee.db"));
     }
 
     private static TeamStore teamStore() {
-        return new FileTeamStore(Path.of("teams"));
+        return new SqliteTeamStore(Path.of("employee.db"));
     }
 }

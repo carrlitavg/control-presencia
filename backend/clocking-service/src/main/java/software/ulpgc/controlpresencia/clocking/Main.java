@@ -5,7 +5,7 @@ import software.ulpgc.controlpresencia.clocking.architecture.ports.EmployeeClien
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ClockInUseCase;
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ClockOutUseCase;
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ViewClockingHistoryUseCase;
-import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.FileClockingStore;
+import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.SqliteClockingStore;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.HttpEmployeeClient;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.Webservice;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.endpoints.ClockInEndPoint;
@@ -24,7 +24,7 @@ public class Main {
     }
 
     private static ClockingStore store() {
-        return new FileClockingStore(Path.of("clockings"));
+        return new SqliteClockingStore(Path.of("clocking.db"));
     }
 
     private static EmployeeClient employeeClient(String address) {

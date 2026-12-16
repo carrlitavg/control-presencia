@@ -7,7 +7,7 @@ import software.ulpgc.controlpresencia.assignment.architecture.usecases.AssignSc
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.UnassignScheduleUseCase;
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.ViewAssignedScheduleUseCase;
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.ViewScheduleAssignmentsUseCase;
-import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.FileScheduleAssignmentStore;
+import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.SqliteScheduleAssignmentStore;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.HttpEmployeeClient;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.HttpScheduleClient;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.Webservice;
@@ -29,7 +29,7 @@ public class Main {
     }
 
     private static ScheduleAssignmentStore store() {
-        return new FileScheduleAssignmentStore(Path.of("schedule-assignments"));
+        return new SqliteScheduleAssignmentStore(Path.of("assignment.db"));
     }
 
     private static ScheduleClient scheduleClient(String address) {
