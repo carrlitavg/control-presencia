@@ -1,6 +1,7 @@
 package software.ulpgc.controlpresencia.assignment.architecture.usecases;
 
 import software.ulpgc.controlpresencia.assignment.architecture.domain.EmployeeNotFoundException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.InvalidPeriodException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.TeamNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.model.AssigneeType;
@@ -24,11 +25,18 @@ public class AssignScheduleUseCase {
     }
 
     public String execute(String scheduleId, String assigneeId, AssigneeType assigneeType, LocalDate since, LocalDate until) {
+        checkValidPeriod(since, until);
         checkScheduleExists(scheduleId);
         checkAssigneeExists(assigneeId, assigneeType);
         ScheduleAssignment assignment = new ScheduleAssignment(UUID.randomUUID().toString(), scheduleId, assigneeId, assigneeType, since, until);
         store.save(assignment);
         return assignment.id();
+    }
+
+    private void checkValidPeriod(LocalDate since, LocalDate until) {
+        if (until.isBefore(since)) {
+            throw new InvalidPeriodException("Period ends before it starts: " + since + " - " + until);
+        }
     }
 
     private void checkScheduleExists(String scheduleId) {

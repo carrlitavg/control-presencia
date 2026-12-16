@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.assignment.infrastructure.adapters.endpo
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.EmployeeNotFoundException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.InvalidPeriodException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.TeamNotFoundException;
@@ -29,7 +30,7 @@ public class AssignScheduleEndPoint implements Handler {
         } catch (ServiceUnavailableException e) {
             context.status(503);
             context.result(e.getMessage());
-        } catch (IllegalArgumentException | DateTimeParseException e) {
+        } catch (InvalidPeriodException | IllegalArgumentException | DateTimeParseException e) {
             context.status(400);
             context.result(e.getMessage());
         }

@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.assignment.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.EmployeeNotFoundException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.InvalidPeriodException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.TeamNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.model.AssigneeType;
@@ -56,6 +57,18 @@ class AssignScheduleUseCaseTest {
     @Test
     void should_not_take_an_employee_as_a_team() {
         assertThrows(TeamNotFoundException.class, () -> useCaseWith(new MemoryStore()).execute("s1", "e1", AssigneeType.Team, JANUARY_FIRST, DECEMBER_LAST));
+    }
+
+    @Test
+    void should_fail_and_save_nothing_when_the_period_ends_before_it_starts() {
+        MemoryStore store = new MemoryStore();
+        assertThrows(InvalidPeriodException.class, () -> useCaseWith(store).execute("s1", "e1", AssigneeType.Employee, DECEMBER_LAST, JANUARY_FIRST));
+        assertEquals(List.of(), store.loadAll());
+    }
+
+    @Test
+    void should_accept_a_period_of_a_single_day() {
+        assertNotNull(useCaseWith(new MemoryStore()).execute("s1", "e1", AssigneeType.Employee, JANUARY_FIRST, JANUARY_FIRST));
     }
 
     private AssignScheduleUseCase useCaseWith(MemoryStore store) {
