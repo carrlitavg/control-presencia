@@ -7,21 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
-public class ScheduleCalendar {
-    private final String name;
-    private final Schedule schedule;
-    private final List<WorkingDayRule> rules;
-
-    public ScheduleCalendar(String name, Schedule schedule, List<WorkingDayRule> rules) {
-        this.name = name;
-        this.schedule = schedule;
-        this.rules = rules;
-    }
-
-    public String name() {
-        return name;
-    }
-
+public record ScheduleCalendar(String name, Schedule schedule, List<WorkingDayRule> rules) {
     public List<TimeSlot> slotsOn(LocalDate date) {
         if (!isWorkingDay(date)) {
             return List.of();
