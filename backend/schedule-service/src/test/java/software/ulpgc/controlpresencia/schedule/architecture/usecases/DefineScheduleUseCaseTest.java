@@ -5,7 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleCalendar;
 import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSchedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.FileScheduleStore;
+import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -32,8 +32,8 @@ class DefineScheduleUseCaseTest {
         return new DefineScheduleUseCase(store());
     }
 
-    private FileScheduleStore store() {
-        return new FileScheduleStore(folder);
+    private SqliteScheduleStore store() {
+        return new SqliteScheduleStore(folder.resolve("test.db"));
     }
 
     private ScheduleCalendar office() {

@@ -6,8 +6,8 @@ import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.employee.architecture.domain.EmployeeNotFoundException;
 import software.ulpgc.controlpresencia.employee.architecture.model.Employee;
 import software.ulpgc.controlpresencia.employee.architecture.model.Team;
-import software.ulpgc.controlpresencia.employee.infrastructure.adapters.FileEmployeeStore;
-import software.ulpgc.controlpresencia.employee.infrastructure.adapters.FileTeamStore;
+import software.ulpgc.controlpresencia.employee.infrastructure.adapters.SqliteEmployeeStore;
+import software.ulpgc.controlpresencia.employee.infrastructure.adapters.SqliteTeamStore;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -22,8 +22,8 @@ class ViewEmployeeTeamsUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        FileTeamStore teams = new FileTeamStore(folder.resolve("teams"));
-        FileEmployeeStore employees = new FileEmployeeStore(folder.resolve("employees"));
+        SqliteTeamStore teams = new SqliteTeamStore(folder.resolve("teams"));
+        SqliteEmployeeStore employees = new SqliteEmployeeStore(folder.resolve("employees"));
         teams.save(new Team("t1", "Cocina", Set.of("e1")));
         teams.save(new Team("t2", "Sala", Set.of("e2")));
         employees.save(new Employee("e1", "Ana"));

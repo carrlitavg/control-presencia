@@ -5,7 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleCalendar;
 import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSchedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.FileScheduleStore;
+import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -19,14 +19,14 @@ class ViewAllSchedulesUseCaseTest {
 
     @Test
     void should_return_every_stored_schedule_by_its_id() {
-        FileScheduleStore store = new FileScheduleStore(folder);
+        SqliteScheduleStore store = new SqliteScheduleStore(folder.resolve("test.db"));
         store.save("office", office());
         assertEquals(Set.of("office"), new ViewAllSchedulesUseCase(store).execute().keySet());
     }
 
     @Test
     void should_return_nothing_when_there_are_no_schedules() {
-        assertTrue(new ViewAllSchedulesUseCase(new FileScheduleStore(folder)).execute().isEmpty());
+        assertTrue(new ViewAllSchedulesUseCase(new SqliteScheduleStore(folder.resolve("test.db"))).execute().isEmpty());
     }
 
     private ScheduleCalendar office() {

@@ -6,7 +6,7 @@ import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleCale
 import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSchedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.FileScheduleStore;
+import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -45,8 +45,8 @@ class AddHolidayUseCaseTest {
         return new DefineScheduleUseCase(store()).execute(office());
     }
 
-    private FileScheduleStore store() {
-        return new FileScheduleStore(folder);
+    private SqliteScheduleStore store() {
+        return new SqliteScheduleStore(folder.resolve("test.db"));
     }
 
     private ScheduleCalendar office() {

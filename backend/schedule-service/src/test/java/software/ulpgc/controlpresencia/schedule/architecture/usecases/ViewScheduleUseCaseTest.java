@@ -6,7 +6,7 @@ import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleCale
 import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSchedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.FileScheduleStore;
+import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -19,14 +19,14 @@ class ViewScheduleUseCaseTest {
 
     @Test
     void should_return_the_stored_schedule() {
-        FileScheduleStore store = new FileScheduleStore(folder);
+        SqliteScheduleStore store = new SqliteScheduleStore(folder.resolve("test.db"));
         store.save("office", office());
         assertEquals("Oficina", new ViewScheduleUseCase(store).execute("office").name());
     }
 
     @Test
     void should_fail_when_the_schedule_does_not_exist() {
-        assertThrows(ScheduleNotFoundException.class, () -> new ViewScheduleUseCase(new FileScheduleStore(folder)).execute("nope"));
+        assertThrows(ScheduleNotFoundException.class, () -> new ViewScheduleUseCase(new SqliteScheduleStore(folder.resolve("test.db"))).execute("nope"));
     }
 
     private ScheduleCalendar office() {
