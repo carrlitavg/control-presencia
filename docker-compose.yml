@@ -1,0 +1,76 @@
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: controlpresencia
+      POSTGRES_PASSWORD: controlpresencia
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "controlpresencia"]
+      interval: 2s
+      retries: 15
+
+  employee-service:
+    build:
+      context: .
+      dockerfile: backend/employee-service/Dockerfile
+    command: ["0.0.0.0", "8080"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/employee?user=controlpresencia&password=controlpresencia
+    ports:
+      - "8080:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  schedule-service:
+    build:
+      context: .
+      dockerfile: backend/schedule-service/Dockerfile
+    command: ["0.0.0.0", "8081"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/schedule?user=controlpresencia&password=controlpresencia
+    ports:
+      - "8081:8081"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  assignment-service:
+    build:
+      context: .
+      dockerfile: backend/assignment-service/Dockerfile
+    command: ["0.0.0.0", "8082", "http://schedule-service:8081", "http://employee-service:8080"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/assignment?user=controlpresencia&password=controlpresencia
+    ports:
+      - "8082:8082"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  clocking-service:
+    build:
+      context: .
+      dockerfile: backend/clocking-service/Dockerfile
+    command: ["0.0.0.0", "8083", "http://employee-service:8080"]
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/clocking?user=controlpresencia&password=controlpresencia
+    ports:
+      - "8083:8083"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  compliance-service:
+    build:
+      context: .
+      dockerfile: backend/compliance-service/Dockerfile
+    command: ["0.0.0.0", "8084", "http://clocking-service:8083", "http://assignment-service:8082", "http://schedule-service:8081", "http://employee-service:8080"]
+    ports:
+      - "8084:8084"
+
+volumes:
+  data:

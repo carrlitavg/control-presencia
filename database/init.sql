@@ -1,0 +1,4 @@
+CREATE DATABASE employee;
+CREATE DATABASE schedule;
+CREATE DATABASE assignment;
+CREATE DATABASE clocking;
