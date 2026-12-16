@@ -5,14 +5,12 @@ import software.ulpgc.controlpresencia.clocking.architecture.ports.EmployeeClien
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ClockInUseCase;
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ClockOutUseCase;
 import software.ulpgc.controlpresencia.clocking.architecture.usecases.ViewClockingHistoryUseCase;
-import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.SqliteClockingStore;
+import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.PostgresClockingStore;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.HttpEmployeeClient;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.Webservice;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.endpoints.ClockInEndPoint;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.endpoints.ClockOutEndPoint;
 import software.ulpgc.controlpresencia.clocking.infrastructure.adapters.endpoints.ViewClockingHistoryEndPoint;
-
-import java.nio.file.Path;
 
 public class Main {
     static void main(String[] args) {
@@ -24,7 +22,7 @@ public class Main {
     }
 
     private static ClockingStore store() {
-        return new SqliteClockingStore(Path.of("clocking.db"));
+        return new PostgresClockingStore(System.getenv("DATABASE_URL"));
     }
 
     private static EmployeeClient employeeClient(String address) {

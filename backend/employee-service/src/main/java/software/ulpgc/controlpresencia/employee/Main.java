@@ -10,8 +10,8 @@ import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewAllTea
 import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewEmployeeTeamsUseCase;
 import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewEmployeeUseCase;
 import software.ulpgc.controlpresencia.employee.architecture.usecases.ViewTeamUseCase;
-import software.ulpgc.controlpresencia.employee.infrastructure.adapters.SqliteEmployeeStore;
-import software.ulpgc.controlpresencia.employee.infrastructure.adapters.SqliteTeamStore;
+import software.ulpgc.controlpresencia.employee.infrastructure.adapters.PostgresEmployeeStore;
+import software.ulpgc.controlpresencia.employee.infrastructure.adapters.PostgresTeamStore;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.Webservice;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.AddTeamMemberEndPoint;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.CreateTeamEndPoint;
@@ -21,8 +21,6 @@ import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoint
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.ViewEmployeeEndPoint;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.ViewEmployeeTeamsEndPoint;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.ViewTeamEndPoint;
-
-import java.nio.file.Path;
 
 public class Main {
     static void main(String[] args) {
@@ -39,10 +37,10 @@ public class Main {
     }
 
     private static EmployeeStore employeeStore() {
-        return new SqliteEmployeeStore(Path.of("employee.db"));
+        return new PostgresEmployeeStore(System.getenv("DATABASE_URL"));
     }
 
     private static TeamStore teamStore() {
-        return new SqliteTeamStore(Path.of("employee.db"));
+        return new PostgresTeamStore(System.getenv("DATABASE_URL"));
     }
 }

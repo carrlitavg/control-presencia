@@ -7,7 +7,7 @@ import software.ulpgc.controlpresencia.assignment.architecture.usecases.AssignSc
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.UnassignScheduleUseCase;
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.ViewAssignedScheduleUseCase;
 import software.ulpgc.controlpresencia.assignment.architecture.usecases.ViewScheduleAssignmentsUseCase;
-import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.SqliteScheduleAssignmentStore;
+import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.PostgresScheduleAssignmentStore;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.HttpEmployeeClient;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.HttpScheduleClient;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.Webservice;
@@ -15,8 +15,6 @@ import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.endpoi
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.endpoints.UnassignScheduleEndPoint;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.endpoints.ViewAssignedScheduleEndPoint;
 import software.ulpgc.controlpresencia.assignment.infrastructure.adapters.endpoints.ViewScheduleAssignmentsEndPoint;
-
-import java.nio.file.Path;
 
 public class Main {
     static void main(String[] args) {
@@ -29,7 +27,7 @@ public class Main {
     }
 
     private static ScheduleAssignmentStore store() {
-        return new SqliteScheduleAssignmentStore(Path.of("assignment.db"));
+        return new PostgresScheduleAssignmentStore(System.getenv("DATABASE_URL"));
     }
 
     private static ScheduleClient scheduleClient(String address) {

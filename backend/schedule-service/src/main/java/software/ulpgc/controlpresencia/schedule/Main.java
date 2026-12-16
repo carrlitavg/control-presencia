@@ -6,15 +6,13 @@ import software.ulpgc.controlpresencia.schedule.architecture.usecases.DefineSche
 import software.ulpgc.controlpresencia.schedule.architecture.usecases.ViewAllSchedulesUseCase;
 import software.ulpgc.controlpresencia.schedule.architecture.usecases.ViewDaySlotsUseCase;
 import software.ulpgc.controlpresencia.schedule.architecture.usecases.ViewScheduleUseCase;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
+import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.PostgresScheduleStore;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.Webservice;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.AddHolidayEndPoint;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.DefineScheduleEndPoint;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.ViewAllSchedulesEndPoint;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.ViewDaySlotsEndPoint;
 import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.endpoints.ViewScheduleEndPoint;
-
-import java.nio.file.Path;
 
 public class Main {
     static void main(String[] args) {
@@ -28,6 +26,6 @@ public class Main {
     }
 
     private static ScheduleStore store() {
-        return new SqliteScheduleStore(Path.of("schedule.db"));
+        return new PostgresScheduleStore(System.getenv("DATABASE_URL"));
     }
 }
