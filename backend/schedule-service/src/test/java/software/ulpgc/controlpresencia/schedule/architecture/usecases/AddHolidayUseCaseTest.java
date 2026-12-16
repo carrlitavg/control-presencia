@@ -1,22 +1,18 @@
 package software.ulpgc.controlpresencia.schedule.architecture.usecases;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleCalendar;
 import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSchedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
-import software.ulpgc.controlpresencia.schedule.infrastructure.adapters.SqliteScheduleStore;
 
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class AddHolidayUseCaseTest {
-    @TempDir
-    Path folder;
+    private final FakeScheduleStore store = new FakeScheduleStore();
 
     @Test
     void should_not_work_on_the_added_holiday() {
@@ -45,8 +41,8 @@ class AddHolidayUseCaseTest {
         return new DefineScheduleUseCase(store()).execute(office());
     }
 
-    private SqliteScheduleStore store() {
-        return new SqliteScheduleStore(folder.resolve("test.db"));
+    private FakeScheduleStore store() {
+        return store;
     }
 
     private ScheduleCalendar office() {
