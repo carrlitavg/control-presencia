@@ -18,7 +18,7 @@ public class ViewScheduleEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.result(gson.toJson(useCase.execute(idOf(context))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(idOf(context))));
         } catch (ScheduleNotFoundException e) {
             context.status(404);
             context.result(e.getMessage());

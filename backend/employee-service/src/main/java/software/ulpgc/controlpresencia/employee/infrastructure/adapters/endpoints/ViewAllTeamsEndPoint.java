@@ -15,6 +15,6 @@ public class ViewAllTeamsEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        context.result(gson.toJson(useCase.execute()));
+        context.contentType("application/json").result(gson.toJson(useCase.execute()));
     }
 }

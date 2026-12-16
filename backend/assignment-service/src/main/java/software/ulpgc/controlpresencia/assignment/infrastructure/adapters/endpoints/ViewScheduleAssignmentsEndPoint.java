@@ -21,7 +21,7 @@ public class ViewScheduleAssignmentsEndPoint implements Handler {
             context.result("Assignee is required");
             return;
         }
-        context.result(gson.toJson(useCase.execute(assigneeOf(context))));
+        context.contentType("application/json").result(gson.toJson(useCase.execute(assigneeOf(context))));
     }
 
     private String assigneeOf(Context context) {

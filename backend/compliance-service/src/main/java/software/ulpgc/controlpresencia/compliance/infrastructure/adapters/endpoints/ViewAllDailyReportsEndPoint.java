@@ -22,7 +22,7 @@ public class ViewAllDailyReportsEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.result(gson.toJson(useCase.execute(LocalDate.parse(required(context, "date")), zoneOf(context))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(LocalDate.parse(required(context, "date")), zoneOf(context))));
         } catch (ServiceUnavailableException e) {
             context.status(503);
             context.result(e.getMessage());

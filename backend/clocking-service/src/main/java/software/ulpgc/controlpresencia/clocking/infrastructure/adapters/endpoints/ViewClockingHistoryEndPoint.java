@@ -21,7 +21,7 @@ public class ViewClockingHistoryEndPoint implements Handler {
             context.result("Employee is required");
             return;
         }
-        context.result(gson.toJson(useCase.execute(employeeOf(context))));
+        context.contentType("application/json").result(gson.toJson(useCase.execute(employeeOf(context))));
     }
 
     private String employeeOf(Context context) {
