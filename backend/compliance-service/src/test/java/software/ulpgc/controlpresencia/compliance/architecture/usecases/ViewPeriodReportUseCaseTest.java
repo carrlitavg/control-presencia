@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.compliance.architecture.usecases;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.domain.AbsentRule;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.compliance.architecture.model.DailyReport;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Incident;
 
@@ -21,8 +22,8 @@ class ViewPeriodReportUseCaseTest {
     @Test
     void should_give_one_report_per_day_of_the_period() {
         List<DailyReport> reports = useCase(List.of(
-                Clocking.in(at(MONDAY, 8)), Clocking.out(at(MONDAY, 15)),
-                Clocking.in(at(MONDAY.plusDays(1), 8)), Clocking.out(at(MONDAY.plusDays(1), 15))))
+                new Clocking(ClockingType.In, at(MONDAY, 8)), new Clocking(ClockingType.Out, at(MONDAY, 15)),
+                new Clocking(ClockingType.In, at(MONDAY.plusDays(1), 8)), new Clocking(ClockingType.Out, at(MONDAY.plusDays(1), 15))))
                 .execute("e1", MONDAY, MONDAY.plusDays(2), MADRID);
         assertEquals(List.of(MONDAY, MONDAY.plusDays(1), MONDAY.plusDays(2)), reports.stream().map(DailyReport::date).toList());
         assertEquals(List.of(Incident.Absent), reports.getLast().incidents());

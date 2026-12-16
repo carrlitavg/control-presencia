@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.compliance.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.timechange.architecture.model.PlannedPeriod;
 
 import java.time.Duration;
@@ -21,17 +22,17 @@ class LateRuleTest {
 
     @Test
     void clocking_in_within_the_tolerance_should_not_be_late() {
-        assertFalse(rule.detects(OFFICE, day(Clocking.in(at(8, 3)), Clocking.out(at(15, 0)))));
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 3)), new Clocking(ClockingType.Out, at(15, 0)))));
     }
 
     @Test
     void clocking_in_after_the_tolerance_should_be_late() {
-        assertTrue(rule.detects(OFFICE, day(Clocking.in(at(8, 4)), Clocking.out(at(15, 0)))));
+        assertTrue(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 4)), new Clocking(ClockingType.Out, at(15, 0)))));
     }
 
     @Test
     void working_on_a_day_off_should_not_be_late() {
-        assertFalse(rule.detects(List.of(), day(Clocking.in(at(9, 0)))));
+        assertFalse(rule.detects(List.of(), day(new Clocking(ClockingType.In, at(9, 0)))));
     }
 
     private static ClockingDay day(Clocking... clockings) {

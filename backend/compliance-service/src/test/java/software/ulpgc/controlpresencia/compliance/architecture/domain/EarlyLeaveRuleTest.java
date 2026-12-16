@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.compliance.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.timechange.architecture.model.PlannedPeriod;
 
 import java.time.LocalDate;
@@ -20,17 +21,17 @@ class EarlyLeaveRuleTest {
 
     @Test
     void clocking_out_before_the_end_should_be_an_early_leave() {
-        assertTrue(rule.detects(OFFICE, day(Clocking.in(at(8, 0)), Clocking.out(at(14, 30)))));
+        assertTrue(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)), new Clocking(ClockingType.Out, at(14, 30)))));
     }
 
     @Test
     void clocking_out_at_the_end_should_not_be_an_early_leave() {
-        assertFalse(rule.detects(OFFICE, day(Clocking.in(at(8, 0)), Clocking.out(at(15, 0)))));
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)), new Clocking(ClockingType.Out, at(15, 0)))));
     }
 
     @Test
     void an_in_without_out_should_not_be_an_early_leave() {
-        assertFalse(rule.detects(OFFICE, day(Clocking.in(at(8, 0)))));
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)))));
     }
 
     private static ClockingDay day(Clocking... clockings) {

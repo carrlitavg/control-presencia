@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.compliance.architecture.usecases;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.domain.*;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.compliance.architecture.model.DailyReport;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Incident;
 
@@ -23,7 +24,7 @@ class ViewDailyReportUseCaseTest {
 
     @Test
     void a_correct_day_should_have_no_incidents_and_a_zero_balance() {
-        DailyReport report = office(List.of(Clocking.in(at(MONDAY, 8, 0)), Clocking.out(at(MONDAY, 15, 0))))
+        DailyReport report = office(List.of(new Clocking(ClockingType.In, at(MONDAY, 8, 0)), new Clocking(ClockingType.Out, at(MONDAY, 15, 0))))
                 .execute("e1", MONDAY, MADRID);
         assertEquals(List.of(), report.incidents());
         assertEquals(Duration.ofHours(7), report.worked());
@@ -32,7 +33,7 @@ class ViewDailyReportUseCaseTest {
 
     @Test
     void clocking_in_ten_minutes_late_should_be_late_with_ten_minutes_less() {
-        DailyReport report = office(List.of(Clocking.in(at(MONDAY, 8, 10)), Clocking.out(at(MONDAY, 15, 0))))
+        DailyReport report = office(List.of(new Clocking(ClockingType.In, at(MONDAY, 8, 10)), new Clocking(ClockingType.Out, at(MONDAY, 15, 0))))
                 .execute("e1", MONDAY, MADRID);
         assertEquals(List.of(Incident.Late), report.incidents());
         assertEquals(Duration.ofMinutes(-10), report.balance());
@@ -53,7 +54,7 @@ class ViewDailyReportUseCaseTest {
     @Test
     void the_night_the_clocks_go_back_should_be_correct_with_one_hour_of_time_change() {
         LocalDate saturday = LocalDate.of(2026, 10, 24);
-        List<Clocking> history = List.of(Clocking.in(at(saturday, 22, 0)), Clocking.out(at(saturday.plusDays(1), 6, 0)));
+        List<Clocking> history = List.of(new Clocking(ClockingType.In, at(saturday, 22, 0)), new Clocking(ClockingType.Out, at(saturday.plusDays(1), 6, 0)));
         DailyReport report = useCase(history, new FakeScheduleClient("22:00", "06:00")).execute("e1", saturday, MADRID);
         assertEquals(List.of(), report.incidents());
         assertEquals(Duration.ofHours(9), report.worked());

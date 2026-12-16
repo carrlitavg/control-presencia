@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.compliance.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.timechange.architecture.model.PlannedPeriod;
 
 import java.time.LocalDate;
@@ -30,7 +31,7 @@ class AbsentRuleTest {
 
     @Test
     void clocking_in_should_not_be_absent() {
-        assertFalse(rule.detects(OFFICE, day(Clocking.in(at(8, 0)))));
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)))));
     }
 
     private static ClockingDay day(Clocking... clockings) {

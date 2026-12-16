@@ -13,16 +13,16 @@ class ClockingTest {
 
     @Test
     void an_in_should_start_on_its_own_date() {
-        assertTrue(Clocking.in(NIGHT).startsOn(LocalDate.of(2027, 1, 11)));
+        assertTrue(new Clocking(ClockingType.In, NIGHT).startsOn(LocalDate.of(2027, 1, 11)));
     }
 
     @Test
     void an_in_should_not_start_on_another_date() {
-        assertFalse(Clocking.in(NIGHT).startsOn(LocalDate.of(2027, 1, 12)));
+        assertFalse(new Clocking(ClockingType.In, NIGHT).startsOn(LocalDate.of(2027, 1, 12)));
     }
 
     @Test
     void an_out_should_never_start_a_day() {
-        assertFalse(Clocking.out(NIGHT).startsOn(LocalDate.of(2027, 1, 11)));
+        assertFalse(new Clocking(ClockingType.Out, NIGHT).startsOn(LocalDate.of(2027, 1, 11)));
     }
 }

@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.compliance.architecture.domain;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
+import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
 import software.ulpgc.controlpresencia.timechange.architecture.model.WorkPeriod;
 
 import java.time.LocalDate;
@@ -47,11 +48,11 @@ class ClockingDayTest {
     }
 
     private static Clocking in(int day, int hour) {
-        return Clocking.in(moment(day, hour));
+        return new Clocking(ClockingType.In, moment(day, hour));
     }
 
     private static Clocking out(int day, int hour) {
-        return Clocking.out(moment(day, hour));
+        return new Clocking(ClockingType.Out, moment(day, hour));
     }
 
     private static WorkPeriod period(int start, int end) {
