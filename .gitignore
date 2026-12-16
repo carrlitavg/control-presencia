@@ -9,4 +9,3 @@ bin/
 *.exe
 .idea/
 *.iml
-*.db
