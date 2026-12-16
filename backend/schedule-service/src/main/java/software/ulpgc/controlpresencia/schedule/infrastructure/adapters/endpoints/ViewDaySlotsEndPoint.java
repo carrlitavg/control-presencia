@@ -21,11 +21,11 @@ public class ViewDaySlotsEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.result(gson.toJson(useCase.execute(idOf(context), dateOf(context))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(idOf(context), dateOf(context))));
         } catch (ScheduleNotFoundException e) {
             context.status(404);
             context.result(e.getMessage());
-        } catch (DateTimeParseException e) {
+        } catch (IllegalArgumentException | DateTimeParseException e) {
             context.status(400);
             context.result(e.getMessage());
         }
@@ -36,6 +36,13 @@ public class ViewDaySlotsEndPoint implements Handler {
     }
 
     private LocalDate dateOf(Context context) {
-        return LocalDate.parse(context.queryParam("date"));
+        return LocalDate.parse(required(context, "date"));
+    }
+
+    private String required(Context context, String name) {
+        if (context.queryParam(name) == null) {
+            throw new IllegalArgumentException(name + " is required");
+        }
+        return context.queryParam(name);
     }
 }
