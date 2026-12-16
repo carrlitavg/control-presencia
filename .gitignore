@@ -9,8 +9,4 @@ bin/
 *.exe
 .idea/
 *.iml
-schedules/
-employees/
-teams/
-schedule-assignments/
-clockings/
+*.db
