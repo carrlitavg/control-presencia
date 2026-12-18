@@ -16,7 +16,7 @@ public class ViewClockingHistoryEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        if (employeeOf(context) == null) {
+        if (employeeOf(context) == null || employeeOf(context).isBlank()) {
             context.status(400);
             context.result("Employee is required");
             return;
