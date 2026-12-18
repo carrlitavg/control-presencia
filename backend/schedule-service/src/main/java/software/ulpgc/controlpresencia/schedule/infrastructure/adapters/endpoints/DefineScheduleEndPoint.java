@@ -33,7 +33,7 @@ public class DefineScheduleEndPoint implements Handler {
     }
 
     private ScheduleCalendar named(ScheduleCalendar calendar) {
-        if (calendar == null || calendar.name() == null) {
+        if (calendar == null || calendar.name() == null || calendar.name().isBlank()) {
             throw new IllegalArgumentException("Name is required");
         }
         return calendar;
