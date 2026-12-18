@@ -13,7 +13,7 @@ public class CreateTeamEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        if (nameOf(context) == null) {
+        if (nameOf(context) == null || nameOf(context).isBlank()) {
             context.status(400);
             context.result("Name is required");
             return;
