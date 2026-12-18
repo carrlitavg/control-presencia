@@ -45,7 +45,7 @@ public class ViewDailyReportEndPoint implements Handler {
     }
 
     private String required(Context context, String name) {
-        if (context.queryParam(name) == null) {
+        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
             throw new IllegalArgumentException(name + " is required");
         }
         return context.queryParam(name);
