@@ -16,7 +16,7 @@ public class ViewScheduleAssignmentsEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        if (assigneeOf(context) == null) {
+        if (assigneeOf(context) == null || assigneeOf(context).isBlank()) {
             context.status(400);
             context.result("Assignee is required");
             return;
