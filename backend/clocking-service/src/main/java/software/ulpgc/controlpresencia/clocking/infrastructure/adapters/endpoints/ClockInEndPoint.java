@@ -10,6 +10,7 @@ import software.ulpgc.controlpresencia.clocking.architecture.usecases.ClockInUse
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 
 public class ClockInEndPoint implements Handler {
     private final ClockInUseCase useCase;
@@ -38,7 +39,7 @@ public class ClockInEndPoint implements Handler {
     }
 
     private ZonedDateTime now(Context context) {
-        return ZonedDateTime.now(ZoneId.of(required(context, "zone")));
+        return ZonedDateTime.now(ZoneId.of(required(context, "zone"))).truncatedTo(ChronoUnit.SECONDS);
     }
 
     private String required(Context context, String name) {
