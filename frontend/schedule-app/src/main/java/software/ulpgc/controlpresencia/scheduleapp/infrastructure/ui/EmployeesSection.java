@@ -1,0 +1,56 @@
+package software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui;
+
+import software.ulpgc.controlpresencia.scheduleapp.architecture.model.Employee;
+import software.ulpgc.controlpresencia.scheduleapp.architecture.ports.EmployeeClient;
+import software.ulpgc.controlpresencia.uikit.CardList;
+import software.ulpgc.controlpresencia.uikit.RoundPanel;
+import software.ulpgc.controlpresencia.uikit.Section;
+import software.ulpgc.controlpresencia.uikit.Theme;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class EmployeesSection implements Section {
+    private final EmployeeClient employees;
+    private final JTextField nameField = Theme.field("Nombre del empleado", 16);
+    private final CardList list = new CardList();
+
+    public EmployeesSection(EmployeeClient employees) {
+        this.employees = employees;
+    }
+
+    @Override
+    public JComponent view() {
+        return Theme.columns(form(), list);
+    }
+
+    @Override
+    public void refresh() {
+        list.clear();
+        employees.all().forEach(employee -> list.add(cardOf(employee)));
+    }
+
+    private RoundPanel form() {
+        RoundPanel card = new RoundPanel();
+        card.add(Theme.title("Dar de alta"));
+        card.add(Box.createVerticalStrut(18));
+        card.add(nameField);
+        card.add(Box.createVerticalStrut(16));
+        card.add(Theme.button("Dar de alta", Theme.ACCENT, () -> ErrorReporter.run(card, this::register)));
+        return card;
+    }
+
+    private void register() {
+        employees.register(nameField.getText());
+        nameField.setText("");
+        refresh();
+    }
+
+    private RoundPanel cardOf(Employee employee) {
+        RoundPanel card = new RoundPanel();
+        card.setLayout(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        card.add(Theme.label(employee.name().substring(0, 1).toUpperCase(), 18f, Font.BOLD, Theme.ACCENT));
+        card.add(Theme.label(employee.name(), 15f, Font.BOLD, Theme.TEXT));
+        return card;
+    }
+}
