@@ -1,0 +1,39 @@
+package software.ulpgc.controlpresencia.clockingapp;
+
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.adapters.HttpAssignmentClient;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.adapters.HttpClockingClient;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.adapters.HttpEmployeeClient;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.adapters.HttpScheduleClient;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.ClockSection;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.ClockingMessage;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.EmployeeSession;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.HistorySection;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.ProfileSection;
+import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.WelcomePanel;
+import software.ulpgc.controlpresencia.uikit.AppWindow;
+import software.ulpgc.controlpresencia.uikit.Theme;
+
+import java.time.ZoneId;
+
+public class Main {
+    private static final HttpEmployeeClient employees = new HttpEmployeeClient("http://localhost:8080");
+    private static final HttpClockingClient clockings = new HttpClockingClient("http://localhost:8083");
+    private static final EmployeeSession session = new EmployeeSession();
+
+    static void main(String[] args) {
+        Theme.setup();
+        AppWindow window = new AppWindow("Control de presencia");
+        window.welcome(new WelcomePanel(employees, employee -> {
+            session.enter(employee);
+            window.enter(employee.name());
+        }));
+        window.addSection("Fichar", new ClockSection(clockings, message(), session, ZoneId.systemDefault()));
+        window.addSection("Mis fichajes", new HistorySection(clockings, session));
+        window.addSection("Mi perfil", new ProfileSection(employees, clockings, message(), session));
+        window.setVisible(true);
+    }
+
+    private static ClockingMessage message() {
+        return new ClockingMessage(new HttpAssignmentClient("http://localhost:8082"), new HttpScheduleClient("http://localhost:8081"), ZoneId.systemDefault());
+    }
+}
