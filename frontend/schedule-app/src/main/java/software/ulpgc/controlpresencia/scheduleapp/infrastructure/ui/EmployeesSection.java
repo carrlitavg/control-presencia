@@ -2,10 +2,12 @@ package software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui;
 
 import software.ulpgc.controlpresencia.scheduleapp.architecture.model.Employee;
 import software.ulpgc.controlpresencia.scheduleapp.architecture.ports.EmployeeClient;
+import software.ulpgc.controlpresencia.uikit.Avatar;
 import software.ulpgc.controlpresencia.uikit.CardList;
 import software.ulpgc.controlpresencia.uikit.RoundPanel;
 import software.ulpgc.controlpresencia.uikit.Section;
 import software.ulpgc.controlpresencia.uikit.Theme;
+import software.ulpgc.controlpresencia.uikit.ViewSwitcher;
 
 import javax.swing.*;
 import java.awt.*;
@@ -21,7 +23,7 @@ public class EmployeesSection implements Section {
 
     @Override
     public JComponent view() {
-        return Theme.columns(form(), list);
+        return new ViewSwitcher("Ver empleados", list, "Dar de alta", form());
     }
 
     @Override
@@ -49,7 +51,7 @@ public class EmployeesSection implements Section {
     private RoundPanel cardOf(Employee employee) {
         RoundPanel card = new RoundPanel();
         card.setLayout(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        card.add(Theme.label(employee.name().substring(0, 1).toUpperCase(), 18f, Font.BOLD, Theme.ACCENT));
+        card.add(new Avatar(30).show(employee.name()));
         card.add(Theme.label(employee.name(), 15f, Font.BOLD, Theme.TEXT));
         return card;
     }
