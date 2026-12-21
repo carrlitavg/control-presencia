@@ -8,12 +8,14 @@ import java.awt.*;
 public class Theme {
     public static final Color BACKGROUND = new Color(243, 245, 249);
     public static final Color CARD = Color.WHITE;
-    public static final Color ACCENT = new Color(52, 103, 235);
+    public static final Color ACCENT = new Color(107, 155, 242);
+    public static final Color LAVENDER = new Color(142, 124, 240);
     public static final Color GREEN = new Color(46, 160, 100);
     public static final Color ORANGE = new Color(230, 160, 70);
     public static final Color RED = new Color(220, 70, 70);
     public static final Color MUTED = new Color(110, 116, 128);
     public static final Color TEXT = new Color(33, 37, 41);
+    public static final Color SOFT = new Color(238, 240, 246);
     public static final Color LINE = new Color(224, 228, 235);
 
     public static void setup() {
@@ -24,10 +26,22 @@ public class Theme {
         UIManager.put("ScrollBar.thumbArc", 999);
         UIManager.put("ToggleButton.selectedBackground", ACCENT);
         UIManager.put("ToggleButton.selectedForeground", Color.WHITE);
+        UIManager.put("List.selectionBackground", ACCENT);
+        UIManager.put("ComboBox.selectionBackground", ACCENT);
+        UIManager.put("Table.selectionBackground", ACCENT);
+        UIManager.put("Component.focusColor", ACCENT);
         UIManager.put("Table.showHorizontalLines", true);
         UIManager.put("Table.rowHeight", 30);
         UIManager.put("Panel.background", BACKGROUND);
         UIManager.put("defaultFont", new Font("SansSerif", Font.PLAIN, 14));
+        UIManager.put("OptionPane.yesButtonText", "Sí");
+        UIManager.put("OptionPane.noButtonText", "No");
+        UIManager.put("OptionPane.okButtonText", "Aceptar");
+        UIManager.put("OptionPane.cancelButtonText", "Cancelar");
+    }
+
+    public static boolean confirm(Component parent, String question) {
+        return JOptionPane.showConfirmDialog(parent, question, "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
     public static JLabel title(String text) {
@@ -60,25 +74,23 @@ public class Theme {
     public static JTextField field(String hint, int columns) {
         JTextField field = new JTextField(columns);
         field.putClientProperty("JTextField.placeholderText", hint);
-        field.setPreferredSize(new Dimension(200, 36));
+        field.setPreferredSize(new Dimension(280, 36));
         field.setMaximumSize(new Dimension(320, 36));
         field.setAlignmentX(Component.CENTER_ALIGNMENT);
         return field;
     }
 
-    public static JPanel columns(JComponent form, JComponent list) {
-        JPanel top = new JPanel(new BorderLayout());
-        top.add(form, BorderLayout.NORTH);
-        JPanel panel = new JPanel(new GridLayout(1, 2, 18, 0));
-        panel.add(top);
-        panel.add(list);
-        return panel;
-    }
-
     public static JComboBox<?> rounded(JComboBox<?> box) {
         box.setMaximumSize(new Dimension(320, 36));
-        box.setPreferredSize(new Dimension(200, 36));
+        box.setPreferredSize(new Dimension(280, 36));
         box.setAlignmentX(Component.CENTER_ALIGNMENT);
         return box;
+    }
+
+    public static JSpinner small(JSpinner spinner) {
+        spinner.setPreferredSize(new Dimension(130, 36));
+        spinner.setMaximumSize(new Dimension(150, 36));
+        spinner.setAlignmentX(Component.CENTER_ALIGNMENT);
+        return spinner;
     }
 }
