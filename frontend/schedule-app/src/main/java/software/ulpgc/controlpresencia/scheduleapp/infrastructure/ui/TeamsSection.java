@@ -4,9 +4,11 @@ import software.ulpgc.controlpresencia.scheduleapp.architecture.model.Employee;
 import software.ulpgc.controlpresencia.scheduleapp.architecture.model.Team;
 import software.ulpgc.controlpresencia.scheduleapp.architecture.ports.EmployeeClient;
 import software.ulpgc.controlpresencia.uikit.CardList;
+import software.ulpgc.controlpresencia.uikit.RefreshingComboBox;
 import software.ulpgc.controlpresencia.uikit.RoundPanel;
 import software.ulpgc.controlpresencia.uikit.Section;
 import software.ulpgc.controlpresencia.uikit.Theme;
+import software.ulpgc.controlpresencia.uikit.ViewSwitcher;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,30 +18,28 @@ import java.util.stream.Collectors;
 public class TeamsSection implements Section {
     private final EmployeeClient employees;
     private final JTextField nameField = Theme.field("Nombre del equipo", 16);
-    private final JComboBox<Team> teamBox = new JComboBox<>();
-    private final JComboBox<Employee> employeeBox = new JComboBox<>();
     private final CardList list = new CardList();
+    private final RefreshingComboBox<Team> teamBox;
+    private final RefreshingComboBox<Employee> employeeBox;
 
     public TeamsSection(EmployeeClient employees) {
         this.employees = employees;
+        this.teamBox = new RefreshingComboBox<>(() -> ErrorReporter.listOrNone(list, employees::teams), "No hay equipos todavía");
+        this.employeeBox = new RefreshingComboBox<>(() -> ErrorReporter.listOrNone(list, employees::all), "No hay empleados todavía");
     }
 
     @Override
     public JComponent view() {
-        return Theme.columns(form(), list);
+        return new ViewSwitcher("Ver equipos", list, "Crear o completar equipo", form());
     }
 
     @Override
     public void refresh() {
         List<Employee> all = employees.all();
-        teamBox.removeAllItems();
-        employeeBox.removeAllItems();
-        all.forEach(employeeBox::addItem);
+        teamBox.reload();
+        employeeBox.reload();
         list.clear();
-        employees.teams().forEach(team -> {
-            teamBox.addItem(team);
-            list.add(cardOf(team, all));
-        });
+        employees.teams().forEach(team -> list.add(cardOf(team, all)));
     }
 
     private RoundPanel form() {
@@ -52,9 +52,9 @@ public class TeamsSection implements Section {
         card.add(Box.createVerticalStrut(28));
         card.add(Theme.title("Añadir miembro"));
         card.add(Box.createVerticalStrut(14));
-        card.add(Theme.rounded(teamBox));
+        card.add(teamBox);
         card.add(Box.createVerticalStrut(10));
-        card.add(Theme.rounded(employeeBox));
+        card.add(employeeBox);
         card.add(Box.createVerticalStrut(12));
         card.add(Theme.button("Añadir al equipo", Theme.ACCENT, () -> ErrorReporter.run(card, this::addMember)));
         return card;
@@ -67,7 +67,11 @@ public class TeamsSection implements Section {
     }
 
     private void addMember() {
-        employees.addMember(((Team) teamBox.getSelectedItem()).id(), ((Employee) employeeBox.getSelectedItem()).id());
+        if (teamBox.selected() == null || employeeBox.selected() == null) {
+            ErrorReporter.show(list, "Elige un equipo y una persona");
+            return;
+        }
+        employees.addMember(teamBox.selected().id(), employeeBox.selected().id());
         refresh();
     }
 
