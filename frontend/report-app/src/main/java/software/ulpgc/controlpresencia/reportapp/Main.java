@@ -6,6 +6,7 @@ import software.ulpgc.controlpresencia.reportapp.infrastructure.ui.ReportsSectio
 import software.ulpgc.controlpresencia.reportapp.infrastructure.ui.TodaySection;
 import software.ulpgc.controlpresencia.reportapp.infrastructure.ui.WelcomePanel;
 import software.ulpgc.controlpresencia.uikit.AppWindow;
+import software.ulpgc.controlpresencia.uikit.Icons;
 import software.ulpgc.controlpresencia.uikit.Theme;
 
 import java.time.ZoneId;
@@ -18,8 +19,8 @@ public class Main {
         Theme.setup();
         AppWindow window = new AppWindow("Control de presencia");
         window.welcome(new WelcomePanel(() -> window.enter("Encargado")));
-        window.addSection("Hoy", new TodaySection(employees, reports, ZoneId.systemDefault()));
-        window.addSection("Informes", new ReportsSection(employees, reports, ZoneId.systemDefault()));
+        window.addSection("Hoy", Icons.today(), new TodaySection(employees, reports, ZoneId.systemDefault()));
+        window.addSection("Incidencias", Icons.alert(), new ReportsSection(employees, reports, ZoneId.systemDefault()));
         window.setVisible(true);
     }
 }

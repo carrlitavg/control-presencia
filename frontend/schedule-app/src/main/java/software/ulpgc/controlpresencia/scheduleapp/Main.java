@@ -9,6 +9,7 @@ import software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui.SchedulesSe
 import software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui.TeamsSection;
 import software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui.WelcomePanel;
 import software.ulpgc.controlpresencia.uikit.AppWindow;
+import software.ulpgc.controlpresencia.uikit.Icons;
 import software.ulpgc.controlpresencia.uikit.Theme;
 
 public class Main {
@@ -20,10 +21,10 @@ public class Main {
         Theme.setup();
         AppWindow window = new AppWindow("Control de presencia");
         window.welcome(new WelcomePanel(() -> window.enter("Recursos humanos")));
-        window.addSection("Empleados", new EmployeesSection(employees));
-        window.addSection("Equipos", new TeamsSection(employees));
-        window.addSection("Horarios", new SchedulesSection(schedules));
-        window.addSection("Asignaciones", new AssignmentsSection(employees, schedules, assignments));
+        window.addSection("Empleados", Icons.person(), new EmployeesSection(employees));
+        window.addSection("Equipos", Icons.people(), new TeamsSection(employees));
+        window.addSection("Horarios", Icons.clock(), new SchedulesSection(schedules));
+        window.addSection("Asignaciones", Icons.pen(), new AssignmentsSection(employees, schedules, assignments));
         window.setVisible(true);
     }
 }

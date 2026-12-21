@@ -11,6 +11,7 @@ import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.HistorySect
 import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.ProfileSection;
 import software.ulpgc.controlpresencia.clockingapp.infrastructure.ui.WelcomePanel;
 import software.ulpgc.controlpresencia.uikit.AppWindow;
+import software.ulpgc.controlpresencia.uikit.Icons;
 import software.ulpgc.controlpresencia.uikit.Theme;
 
 import java.time.ZoneId;
@@ -27,9 +28,9 @@ public class Main {
             session.enter(employee);
             window.enter(employee.name());
         }));
-        window.addSection("Fichar", new ClockSection(clockings, message(), session, ZoneId.systemDefault()));
-        window.addSection("Mis fichajes", new HistorySection(clockings, session));
-        window.addSection("Mi perfil", new ProfileSection(employees, clockings, message(), session));
+        window.addSection("Fichar", Icons.clock(), new ClockSection(clockings, message(), session, ZoneId.systemDefault()));
+        window.addSection("Mis fichajes", Icons.list(), new HistorySection(clockings, session));
+        window.addSection("Mi perfil", Icons.person(), new ProfileSection(employees, clockings, message(), session));
         window.setVisible(true);
     }
 

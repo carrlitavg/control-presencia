@@ -8,19 +8,20 @@ public class AppWindow extends JFrame {
     private final JPanel root = new JPanel(screens);
     private final CardLayout sections = new CardLayout();
     private final JPanel content = new JPanel(sections);
-    private final TopBar bar;
+    private final SideMenu menu = new SideMenu(this::confirmExit);
 
     public AppWindow(String title) {
         setTitle(title);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        bar = new TopBar(title, this::exit);
+        setContentPane(new Background());
         JPanel main = new JPanel(new BorderLayout());
-        main.add(bar, BorderLayout.NORTH);
-        content.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        main.add(menu, BorderLayout.WEST);
+        content.setBorder(BorderFactory.createEmptyBorder(28, 34, 28, 34));
         main.add(content, BorderLayout.CENTER);
         root.add(main, "main");
         add(root);
-        setSize(1000, 640);
+        setMinimumSize(new Dimension(1000, 640));
+        setSize(1180, 740);
         setLocationRelativeTo(null);
     }
 
@@ -29,19 +30,25 @@ public class AppWindow extends JFrame {
         screens.show(root, "welcome");
     }
 
-    public void addSection(String name, Section section) {
+    public void addSection(String name, Icon icon, Section section) {
         content.add(section.view(), name);
-        bar.addTab(name, selected -> show(selected, section));
+        menu.addItem(name, icon, () -> show(name, section));
     }
 
     public void enter(String user) {
-        bar.showUser(user);
+        menu.showUser(user);
         screens.show(root, "main");
-        bar.selectFirst();
+        menu.selectFirst();
     }
 
     public void exit() {
         screens.show(root, "welcome");
+    }
+
+    private void confirmExit() {
+        if (Theme.confirm(this, "¿Seguro que quieres cerrar sesión?")) {
+            exit();
+        }
     }
 
     public static JPanel centered(JComponent component) {
