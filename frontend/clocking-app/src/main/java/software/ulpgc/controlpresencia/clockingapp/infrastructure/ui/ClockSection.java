@@ -25,6 +25,7 @@ public class ClockSection implements Section {
     private final JLabel dateLabel = Theme.subtitle("");
     private final JLabel scheduleLabel = Theme.label("", 15f, Font.PLAIN, Theme.ACCENT);
     private final JLabel messageLabel = Theme.label(" ", 15f, Font.BOLD, Theme.GREEN);
+    private final RecentClockings recent = new RecentClockings();
 
     public ClockSection(ClockingClient clockings, ClockingMessage message, EmployeeSession session, ZoneId zone) {
         this.clockings = clockings;
@@ -47,20 +48,24 @@ public class ClockSection implements Section {
         card.add(buttons());
         card.add(Box.createVerticalStrut(22));
         card.add(messageLabel);
-        return AppWindow.centered(card);
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 0));
+        row.add(card);
+        row.add(recent);
+        return AppWindow.centered(row);
     }
 
     @Override
     public void refresh() {
         scheduleLabel.setText(message.today(session.employee()));
         messageLabel.setText(" ");
+        recent.show(clockings.historyOf(session.employee().id()));
     }
 
     private JPanel buttons() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
         panel.setOpaque(false);
-        panel.add(Theme.button("Entrada", Theme.GREEN, this::clockIn));
-        panel.add(Theme.button("Salida", Theme.RED, this::clockOut));
+        panel.add(big(Theme.button("Entrada", Theme.GREEN, this::clockIn)));
+        panel.add(big(Theme.button("Salida", Theme.RED, this::clockOut)));
         return panel;
     }
 
@@ -68,6 +73,7 @@ public class ClockSection implements Section {
         try {
             clockings.clockIn(session.employee().id(), zone);
             show(message.welcome(session.employee()), Theme.GREEN);
+            recent.show(clockings.historyOf(session.employee().id()));
         } catch (RequestFailedException e) {
             show(e.getMessage(), Theme.RED);
         }
@@ -77,6 +83,7 @@ public class ClockSection implements Section {
         try {
             clockings.clockOut(session.employee().id(), zone);
             show(message.goodbye(session.employee()), Theme.GREEN);
+            recent.show(clockings.historyOf(session.employee().id()));
         } catch (RequestFailedException e) {
             show(e.getMessage(), Theme.RED);
         }
@@ -85,6 +92,12 @@ public class ClockSection implements Section {
     private void show(String text, Color color) {
         messageLabel.setForeground(color);
         messageLabel.setText(text);
+    }
+
+    private JButton big(JButton button) {
+        button.setMargin(new Insets(12, 34, 12, 34));
+        button.setFont(button.getFont().deriveFont(Font.BOLD, 16f));
+        return button;
     }
 
     private void tick() {
