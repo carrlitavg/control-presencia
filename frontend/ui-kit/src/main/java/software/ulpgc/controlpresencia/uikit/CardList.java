@@ -4,7 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class CardList extends JScrollPane {
-    private final JPanel cards = new JPanel();
+    private final JPanel cards = new WidthTrackingPanel();
 
     public CardList() {
         cards.setLayout(new BoxLayout(cards, BoxLayout.Y_AXIS));
@@ -30,5 +30,32 @@ public class CardList extends JScrollPane {
     private void refreshView() {
         cards.revalidate();
         cards.repaint();
+    }
+
+    private static class WidthTrackingPanel extends JPanel implements Scrollable {
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return 16;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return visible.height;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 }
