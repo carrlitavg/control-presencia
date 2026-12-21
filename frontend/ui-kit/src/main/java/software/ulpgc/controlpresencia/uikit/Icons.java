@@ -51,9 +51,9 @@ public class Icons {
 
     public static Icon alert() {
         return icon(g -> {
-            g.drawOval(2, 2, 14, 14);
-            g.drawLine(9, 5, 9, 10);
-            g.fillOval(8, 12, 3, 3);
+            g.drawPolygon(new int[]{9, 17, 1}, new int[]{2, 16, 16}, 3);
+            g.drawLine(9, 7, 9, 10);
+            g.drawLine(9, 13, 9, 13);
         });
     }
 
