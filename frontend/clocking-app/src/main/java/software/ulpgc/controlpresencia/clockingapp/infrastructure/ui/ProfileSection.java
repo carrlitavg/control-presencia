@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.clockingapp.infrastructure.ui;
 import software.ulpgc.controlpresencia.clockingapp.architecture.ports.ClockingClient;
 import software.ulpgc.controlpresencia.clockingapp.architecture.ports.EmployeeClient;
 import software.ulpgc.controlpresencia.uikit.AppWindow;
+import software.ulpgc.controlpresencia.uikit.Avatar;
 import software.ulpgc.controlpresencia.uikit.RoundPanel;
 import software.ulpgc.controlpresencia.uikit.Section;
 import software.ulpgc.controlpresencia.uikit.Theme;
@@ -15,7 +16,7 @@ public class ProfileSection implements Section {
     private final ClockingClient clockings;
     private final ClockingMessage message;
     private final EmployeeSession session;
-    private final JLabel initialLabel = Theme.label("", 34f, Font.BOLD, Color.WHITE);
+    private final Avatar avatar = new Avatar(84);
     private final JLabel nameLabel = Theme.title("");
     private final JLabel teamsLabel = Theme.subtitle("");
     private final JLabel scheduleLabel = Theme.label("", 15f, Font.PLAIN, Theme.ACCENT);
@@ -32,7 +33,8 @@ public class ProfileSection implements Section {
     public JComponent view() {
         RoundPanel card = new RoundPanel();
         card.setPreferredSize(new Dimension(420, 330));
-        card.add(avatar());
+        avatar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.add(avatar);
         card.add(Box.createVerticalStrut(14));
         card.add(nameLabel);
         card.add(Box.createVerticalStrut(4));
@@ -46,7 +48,7 @@ public class ProfileSection implements Section {
 
     @Override
     public void refresh() {
-        initialLabel.setText(session.employee().name().substring(0, 1).toUpperCase());
+        avatar.show(session.employee().name());
         nameLabel.setText(session.employee().name());
         teamsLabel.setText(teamsText());
         scheduleLabel.setText(message.today(session.employee()));
@@ -58,14 +60,5 @@ public class ProfileSection implements Section {
             return "Sin equipo";
         }
         return "Equipo: " + String.join(", ", employees.teamsOf(session.employee().id()));
-    }
-
-    private RoundPanel avatar() {
-        RoundPanel circle = new RoundPanel(Theme.ACCENT);
-        circle.setLayout(new GridBagLayout());
-        circle.setMaximumSize(new Dimension(76, 76));
-        circle.setPreferredSize(new Dimension(76, 76));
-        circle.add(initialLabel);
-        return circle;
     }
 }
