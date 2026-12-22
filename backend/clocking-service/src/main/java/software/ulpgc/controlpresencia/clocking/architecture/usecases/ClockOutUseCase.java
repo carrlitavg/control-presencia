@@ -15,9 +15,9 @@ public class ClockOutUseCase {
         this.store = store;
     }
 
-    public String execute(String employeeId, ZonedDateTime moment) {
+    public String execute(String employeeId, ZonedDateTime moment, String origin) {
         checkClockedIn(employeeId);
-        Clocking clocking = Clocking.out(UUID.randomUUID().toString(), employeeId, moment);
+        Clocking clocking = Clocking.out(UUID.randomUUID().toString(), employeeId, moment, origin);
         store.save(clocking);
         return clocking.id();
     }
@@ -29,6 +29,6 @@ public class ClockOutUseCase {
     }
 
     private ClockingHistory historyOf(String employeeId) {
-        return ClockingHistory.of(employeeId, store.loadAll());
+        return ClockingHistory.of(store.loadOf(employeeId));
     }
 }

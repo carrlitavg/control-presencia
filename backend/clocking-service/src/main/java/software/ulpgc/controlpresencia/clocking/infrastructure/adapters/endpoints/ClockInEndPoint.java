@@ -22,7 +22,7 @@ public class ClockInEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.result(useCase.execute(required(context, "employee"), now(context)));
+            context.result(useCase.execute(Parameters.required(context, "employee"), now(context), Parameters.required(context, "origin")));
         } catch (EmployeeNotFoundException e) {
             context.status(404);
             context.result(e.getMessage());
@@ -39,13 +39,6 @@ public class ClockInEndPoint implements Handler {
     }
 
     private ZonedDateTime now(Context context) {
-        return ZonedDateTime.now(ZoneId.of(required(context, "zone"))).truncatedTo(ChronoUnit.SECONDS);
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return ZonedDateTime.now(ZoneId.of(Parameters.required(context, "zone"))).truncatedTo(ChronoUnit.SECONDS);
     }
 }
