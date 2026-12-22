@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
-public record ScheduleDraft(String name, ScheduleType type, List<String> slots, LocalDate shiftStart, Set<DayOfWeek> days, Set<LocalDate> holidays) {
+public record ScheduleDraft(String name, ScheduleType type, List<TimeSlot> slots, LocalDate shiftStart, Set<DayOfWeek> days, Set<LocalDate> holidays) {
     public ScheduleDraft {
         if (name.isBlank()) {
             throw new InvalidScheduleException("El horario necesita un nombre");
