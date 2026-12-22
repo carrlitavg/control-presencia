@@ -8,8 +8,9 @@ import java.util.List;
 
 public class EarlyLeaveRule implements IncidentRule {
     @Override
-    public boolean detects(List<PlannedPeriod> planned, ClockingDay day) {
-        return !planned.isEmpty() && !day.isEmpty() && !day.isPendingClockOut() && day.lastOut().isBefore(plannedEnd(planned));
+    public boolean detects(List<PlannedPeriod> planned, ClockingDay day, ZonedDateTime now) {
+        return !planned.isEmpty() && !day.isEmpty() && !day.isClockedIn()
+                && plannedEnd(planned).isBefore(now) && day.lastOut().isBefore(plannedEnd(planned));
     }
 
     @Override

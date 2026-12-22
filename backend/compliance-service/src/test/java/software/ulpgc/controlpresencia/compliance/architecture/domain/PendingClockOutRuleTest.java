@@ -17,16 +17,27 @@ class PendingClockOutRuleTest {
     private static final ZoneId CANARY = ZoneId.of("Atlantic/Canary");
     private static final LocalDate MONDAY = LocalDate.of(2027, 1, 11);
     private static final List<PlannedPeriod> OFFICE = List.of(new PlannedPeriod(MONDAY, LocalTime.of(8, 0), LocalTime.of(15, 0), CANARY));
+    private static final ZonedDateTime NEXT_DAY = ZonedDateTime.of(MONDAY.plusDays(1), LocalTime.NOON, CANARY);
     private final PendingClockOutRule rule = new PendingClockOutRule();
 
     @Test
     void an_in_without_out_should_be_a_pending_clock_out() {
-        assertTrue(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)))));
+        assertTrue(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0))), NEXT_DAY));
     }
 
     @Test
     void an_in_with_its_out_should_not_be_a_pending_clock_out() {
-        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)), new Clocking(ClockingType.Out, at(15, 0)))));
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0)), new Clocking(ClockingType.Out, at(15, 0))), NEXT_DAY));
+    }
+
+    @Test
+    void someone_who_is_still_working_should_not_have_a_pending_clock_out() {
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 0))), at(12, 0)));
+    }
+
+    @Test
+    void an_in_on_a_day_off_should_be_a_pending_clock_out() {
+        assertTrue(rule.detects(List.of(), day(new Clocking(ClockingType.In, at(8, 0))), at(12, 0)));
     }
 
     private static ClockingDay day(Clocking... clockings) {

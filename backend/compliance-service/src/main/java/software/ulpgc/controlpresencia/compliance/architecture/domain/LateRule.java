@@ -15,7 +15,7 @@ public class LateRule implements IncidentRule {
     }
 
     @Override
-    public boolean detects(List<PlannedPeriod> planned, ClockingDay day) {
+    public boolean detects(List<PlannedPeriod> planned, ClockingDay day, ZonedDateTime now) {
         return !planned.isEmpty() && !day.isEmpty() && day.firstIn().isAfter(deadline(planned));
     }
 

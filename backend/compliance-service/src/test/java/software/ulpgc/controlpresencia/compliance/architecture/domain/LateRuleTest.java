@@ -18,21 +18,22 @@ class LateRuleTest {
     private static final ZoneId CANARY = ZoneId.of("Atlantic/Canary");
     private static final LocalDate MONDAY = LocalDate.of(2027, 1, 11);
     private static final List<PlannedPeriod> OFFICE = List.of(new PlannedPeriod(MONDAY, LocalTime.of(8, 0), LocalTime.of(15, 0), CANARY));
+    private static final ZonedDateTime NEXT_DAY = ZonedDateTime.of(MONDAY.plusDays(1), LocalTime.NOON, CANARY);
     private final LateRule rule = new LateRule(Duration.ofMinutes(3));
 
     @Test
     void clocking_in_within_the_tolerance_should_not_be_late() {
-        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 3)), new Clocking(ClockingType.Out, at(15, 0)))));
+        assertFalse(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 3)), new Clocking(ClockingType.Out, at(15, 0))), NEXT_DAY));
     }
 
     @Test
     void clocking_in_after_the_tolerance_should_be_late() {
-        assertTrue(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 4)), new Clocking(ClockingType.Out, at(15, 0)))));
+        assertTrue(rule.detects(OFFICE, day(new Clocking(ClockingType.In, at(8, 4)), new Clocking(ClockingType.Out, at(15, 0))), NEXT_DAY));
     }
 
     @Test
     void working_on_a_day_off_should_not_be_late() {
-        assertFalse(rule.detects(List.of(), day(new Clocking(ClockingType.In, at(9, 0)))));
+        assertFalse(rule.detects(List.of(), day(new Clocking(ClockingType.In, at(9, 0))), NEXT_DAY));
     }
 
     private static ClockingDay day(Clocking... clockings) {
