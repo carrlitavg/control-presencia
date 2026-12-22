@@ -8,4 +8,9 @@ public record ContinuousSchedule(TimeSlot slot) implements Schedule {
     public List<TimeSlot> slotsOn(LocalDate date) {
         return List.of(slot);
     }
+
+    @Override
+    public boolean isComplete() {
+        return slot != null && slot.isComplete();
+    }
 }

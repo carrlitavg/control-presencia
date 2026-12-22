@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.schedule.architecture.model;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,10 +24,10 @@ class SplitScheduleTest {
     }
 
     private TimeSlot lunch() {
-        return TimeSlot.between("12:00", "16:00");
+        return new TimeSlot(LocalTime.parse("12:00"), LocalTime.parse("16:00"));
     }
 
     private TimeSlot dinner() {
-        return TimeSlot.between("20:00", "23:30");
+        return new TimeSlot(LocalTime.parse("20:00"), LocalTime.parse("23:30"));
     }
 }

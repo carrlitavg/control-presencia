@@ -8,4 +8,9 @@ public record DayOff() implements Schedule {
     public List<TimeSlot> slotsOn(LocalDate date) {
         return List.of();
     }
+
+    @Override
+    public boolean isComplete() {
+        return true;
+    }
 }

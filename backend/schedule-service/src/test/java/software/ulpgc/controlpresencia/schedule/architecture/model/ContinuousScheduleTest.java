@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.schedule.architecture.model;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,6 +24,6 @@ class ContinuousScheduleTest {
     }
 
     private TimeSlot morning() {
-        return TimeSlot.between("08:00", "15:00");
+        return new TimeSlot(LocalTime.parse("08:00"), LocalTime.parse("15:00"));
     }
 }

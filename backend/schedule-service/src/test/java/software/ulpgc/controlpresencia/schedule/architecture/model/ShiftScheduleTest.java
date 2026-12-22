@@ -3,11 +3,17 @@ package software.ulpgc.controlpresencia.schedule.architecture.model;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShiftScheduleTest {
+    @Test
+    void should_not_be_complete_with_an_empty_rotation() {
+        assertFalse(new ShiftSchedule(LocalDate.of(2026, 12, 1), List.of()).isComplete());
+    }
+
     @Test
     void should_give_the_slot_of_each_day() {
         assertEquals(List.of(morning()), hospital().slotsOn(LocalDate.of(2026, 12, 1)));
@@ -35,10 +41,10 @@ class ShiftScheduleTest {
     }
 
     private TimeSlot morning() {
-        return TimeSlot.between("07:00", "15:00");
+        return new TimeSlot(LocalTime.parse("07:00"), LocalTime.parse("15:00"));
     }
 
     private TimeSlot night() {
-        return TimeSlot.between("22:00", "08:00");
+        return new TimeSlot(LocalTime.parse("22:00"), LocalTime.parse("08:00"));
     }
 }

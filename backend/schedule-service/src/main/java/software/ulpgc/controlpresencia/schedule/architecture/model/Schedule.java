@@ -5,4 +5,5 @@ import java.util.List;
 
 public interface Schedule {
     List<TimeSlot> slotsOn(LocalDate date);
+    boolean isComplete();
 }
