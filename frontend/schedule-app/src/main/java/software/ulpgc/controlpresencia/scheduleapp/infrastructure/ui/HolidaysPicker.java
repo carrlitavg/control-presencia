@@ -14,17 +14,15 @@ public class HolidaysPicker extends JPanel {
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd/MM");
     private final Set<LocalDate> holidays = new TreeSet<>();
     private final DateField dateField = new DateField(LocalDate.now());
-    private final JPanel chips = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 2));
+    private final JPanel chips = Theme.panel(new FlowLayout(FlowLayout.CENTER, 4, 2));
 
     public HolidaysPicker() {
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
-        row.setOpaque(false);
+        JPanel row = Theme.panel(new FlowLayout(FlowLayout.CENTER, 6, 0));
         row.add(Theme.subtitle("Festivo"));
         row.add(dateField);
         row.add(Theme.button("+ Añadir", Theme.ACCENT, this::addHoliday));
-        chips.setOpaque(false);
         add(row);
         add(chips);
     }

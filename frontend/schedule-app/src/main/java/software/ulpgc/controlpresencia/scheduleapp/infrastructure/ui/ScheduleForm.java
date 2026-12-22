@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 public class ScheduleForm extends RoundPanel {
     private final ScheduleClient schedules;
     private final Runnable afterCreation;
-    private final JTextField nameField = Theme.field("Nombre del horario", 16);
+    private final JTextField nameField = Theme.field("Nombre del horario");
     private final JComboBox<ScheduleType> typeBox = new JComboBox<>(ScheduleType.values());
     private final SlotRows slotRows = new SlotRows();
     private final DateField shiftStartField = new DateField(LocalDate.now());
@@ -35,7 +35,7 @@ public class ScheduleForm extends RoundPanel {
         this.afterCreation = afterCreation;
         add(Theme.title("Nuevo horario"));
         add(Box.createVerticalStrut(14));
-        addAll(nameField, Theme.rounded(typeBox), slotRows, shiftStart, Theme.subtitle("Días que se trabaja"), days(), holidaysPicker);
+        addAll(nameField, Theme.rounded(typeBox), slotRows, shiftStart, Theme.subtitle("Días que se trabaja (si no marcas ninguno, todos)"), days(), holidaysPicker);
         add(Theme.button("Crear horario", Theme.ACCENT, () -> ErrorReporter.run(this, this::create)));
         typeBox.addActionListener(e -> showType());
         showType();
@@ -49,8 +49,7 @@ public class ScheduleForm extends RoundPanel {
     }
 
     private JPanel days() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
-        panel.setOpaque(false);
+        JPanel panel = Theme.panel(new FlowLayout(FlowLayout.CENTER, 4, 0));
         Arrays.stream(DayOfWeek.values()).forEach(day -> panel.add(dayButton(day)));
         return panel;
     }
@@ -64,8 +63,7 @@ public class ScheduleForm extends RoundPanel {
     }
 
     private static JPanel labelled(String text, JComponent component) {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
-        panel.setOpaque(false);
+        JPanel panel = Theme.panel(new FlowLayout(FlowLayout.CENTER, 6, 0));
         panel.add(Theme.subtitle(text));
         panel.add(component);
         return panel;
@@ -85,7 +83,7 @@ public class ScheduleForm extends RoundPanel {
     }
 
     private ScheduleDraft draft() {
-        return new ScheduleDraft(nameField.getText().trim(), (ScheduleType) typeBox.getSelectedItem(), slotRows.tokens(),
+        return new ScheduleDraft(nameField.getText().trim(), (ScheduleType) typeBox.getSelectedItem(), slotRows.slots(),
                 shiftStartField.date(), selectedDays(), holidaysPicker.holidays());
     }
 
