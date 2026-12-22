@@ -14,6 +14,6 @@ public class ViewClockingHistoryUseCase {
     }
 
     public List<Clocking> execute(String employeeId) {
-        return ClockingHistory.of(employeeId, store.loadAll()).clockings();
+        return ClockingHistory.of(store.loadOf(employeeId)).clockings();
     }
 }
