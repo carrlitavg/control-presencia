@@ -31,6 +31,12 @@ public class ClockingMessage {
         return "Hasta luego, " + employee.name() + ". Salida a las " + now() + ".";
     }
 
+    public String today(Employee employee) {
+        return assignments.scheduleIdOf(employee.id(), LocalDate.now(zone))
+                .map(this::slotsOf)
+                .orElse("Hoy no tienes horario asignado.");
+    }
+
     private String greeting() {
         if (LocalTime.now(zone).getHour() < 14) {
             return "Buenos días";
@@ -43,12 +49,6 @@ public class ClockingMessage {
 
     private LocalTime now() {
         return LocalTime.now(zone).truncatedTo(ChronoUnit.MINUTES);
-    }
-
-    public String today(Employee employee) {
-        return assignments.scheduleIdOf(employee.id(), LocalDate.now(zone))
-                .map(this::slotsOf)
-                .orElse("Hoy no tienes horario asignado.");
     }
 
     private String slotsOf(String scheduleId) {

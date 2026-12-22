@@ -19,6 +19,7 @@ import software.ulpgc.controlpresencia.compliance.infrastructure.adapters.endpoi
 import software.ulpgc.controlpresencia.compliance.infrastructure.adapters.endpoints.ViewDailyReportEndPoint;
 import software.ulpgc.controlpresencia.compliance.infrastructure.adapters.endpoints.ViewPeriodReportEndPoint;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 
@@ -26,18 +27,22 @@ public class Main {
     static void main(String[] args) {
         new Webservice(args[0], Integer.parseInt(args[1]),
                 new ViewDailyReportEndPoint(dailyReport(args)),
-                new ViewPeriodReportEndPoint(new ViewPeriodReportUseCase(dailyReport(args))),
-                new ViewAllDailyReportsEndPoint(allDailyReports(args)),
-                new ViewAllPeriodReportsEndPoint(new ViewAllPeriodReportsUseCase(allDailyReports(args)))
+                new ViewPeriodReportEndPoint(periodReport(args)),
+                new ViewAllDailyReportsEndPoint(new ViewAllDailyReportsUseCase(allPeriodReports(args))),
+                new ViewAllPeriodReportsEndPoint(allPeriodReports(args))
         ).start();
     }
 
-    private static ViewAllDailyReportsUseCase allDailyReports(String[] args) {
-        return new ViewAllDailyReportsUseCase(new HttpEmployeeClient(args[5]), dailyReport(args));
+    private static ViewAllPeriodReportsUseCase allPeriodReports(String[] args) {
+        return new ViewAllPeriodReportsUseCase(new HttpEmployeeClient(args[5]), periodReport(args));
+    }
+
+    private static ViewPeriodReportUseCase periodReport(String[] args) {
+        return new ViewPeriodReportUseCase(new HttpClockingClient(args[2]), dailyReport(args));
     }
 
     private static ViewDailyReportUseCase dailyReport(String[] args) {
-        return new ViewDailyReportUseCase(new HttpClockingClient(args[2]), new HttpAssignmentClient(args[3]), new HttpScheduleClient(args[4]), rules());
+        return new ViewDailyReportUseCase(new HttpClockingClient(args[2]), new HttpAssignmentClient(args[3]), new HttpScheduleClient(args[4]), rules(), Clock.systemUTC());
     }
 
     private static List<IncidentRule> rules() {
