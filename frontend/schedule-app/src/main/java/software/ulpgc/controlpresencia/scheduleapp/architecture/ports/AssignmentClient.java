@@ -9,7 +9,7 @@ import java.util.List;
 public interface AssignmentClient {
     void assign(String scheduleId, String assigneeId, AssigneeType type, LocalDate since, LocalDate until);
 
-    List<ScheduleAssignment> assignmentsOf(String assigneeId);
+    List<ScheduleAssignment> all();
 
     void unassign(String assignmentId);
 }

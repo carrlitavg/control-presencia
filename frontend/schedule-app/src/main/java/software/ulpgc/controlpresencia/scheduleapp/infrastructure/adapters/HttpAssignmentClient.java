@@ -20,12 +20,12 @@ public class HttpAssignmentClient implements AssignmentClient {
     @Override
     public void assign(String scheduleId, String assigneeId, AssigneeType type, LocalDate since, LocalDate until) {
         requester.post("/schedule-assignments?schedule=" + HttpRequester.encoded(scheduleId) + "&assignee=" + HttpRequester.encoded(assigneeId)
-                + "&type=" + type.name() + "&since=" + since + "&until=" + until, "");
+                + "&type=" + type.name() + "&since=" + since + "&until=" + until);
     }
 
     @Override
-    public List<ScheduleAssignment> assignmentsOf(String assigneeId) {
-        return JsonParser.parseString(requester.get("/schedule-assignments?assignee=" + HttpRequester.encoded(assigneeId))).getAsJsonArray().asList().stream()
+    public List<ScheduleAssignment> all() {
+        return JsonParser.parseString(requester.get("/schedule-assignments")).getAsJsonArray().asList().stream()
                 .map(JsonElement::getAsJsonObject)
                 .map(this::assignmentOf)
                 .toList();
