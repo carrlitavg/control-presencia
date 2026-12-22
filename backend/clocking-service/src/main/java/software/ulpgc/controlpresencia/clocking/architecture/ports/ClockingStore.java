@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ClockingStore {
     void save(Clocking clocking);
-    List<Clocking> loadAll();
+    List<Clocking> loadOf(String employeeId);
 }

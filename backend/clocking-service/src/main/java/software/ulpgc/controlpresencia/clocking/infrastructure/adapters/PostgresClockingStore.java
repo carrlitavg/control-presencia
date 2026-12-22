@@ -8,26 +8,30 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.sql.DataSource;
+
 public class PostgresClockingStore implements ClockingStore {
-    private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, data TEXT NOT NULL)";
-    private static final String SAVE = "INSERT INTO clockings (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data";
-    private static final String LOAD_ALL = "SELECT data FROM clockings";
-    private final String url;
+    private static final String CREATE = "CREATE TABLE IF NOT EXISTS clockings (id TEXT PRIMARY KEY, employee_id TEXT NOT NULL, data TEXT NOT NULL)";
+    private static final String CREATE_INDEX = "CREATE INDEX IF NOT EXISTS clockings_by_employee ON clockings (employee_id)";
+    private static final String SAVE = "INSERT INTO clockings (id, employee_id, data) VALUES (?, ?, ?)";
+    private static final String LOAD_OF = "SELECT data FROM clockings WHERE employee_id = ?";
+    private final DataSource database;
     private final Gson gson = ClockingGson.create();
 
-    public PostgresClockingStore(String url) {
-        this.url = url;
+    public PostgresClockingStore(DataSource database) {
+        this.database = database;
         update(CREATE);
+        update(CREATE_INDEX);
     }
 
     @Override
     public void save(Clocking clocking) {
-        update(SAVE, clocking.id(), gson.toJson(clocking));
+        update(SAVE, clocking.id(), clocking.employeeId(), gson.toJson(clocking));
     }
 
     @Override
-    public List<Clocking> loadAll() {
-        return query(LOAD_ALL);
+    public List<Clocking> loadOf(String employeeId) {
+        return query(LOAD_OF, employeeId);
     }
 
     private void update(String sql, Object... values) {
@@ -63,6 +67,6 @@ public class PostgresClockingStore implements ClockingStore {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url);
+        return database.getConnection();
     }
 }
