@@ -9,23 +9,28 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.sql.DataSource;
+
 public class PostgresScheduleAssignmentStore implements ScheduleAssignmentStore {
-    private static final String CREATE = "CREATE TABLE IF NOT EXISTS schedule_assignments (id TEXT PRIMARY KEY, data TEXT NOT NULL)";
-    private static final String SAVE = "INSERT INTO schedule_assignments (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data";
+    private static final String CREATE = "CREATE TABLE IF NOT EXISTS schedule_assignments (id TEXT PRIMARY KEY, assignee_id TEXT NOT NULL, data TEXT NOT NULL)";
+    private static final String CREATE_INDEX = "CREATE INDEX IF NOT EXISTS schedule_assignments_by_assignee ON schedule_assignments (assignee_id)";
+    private static final String SAVE = "INSERT INTO schedule_assignments (id, assignee_id, data) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data";
     private static final String LOAD = "SELECT data FROM schedule_assignments WHERE id = ?";
+    private static final String LOAD_OF = "SELECT data FROM schedule_assignments WHERE assignee_id = ?";
     private static final String LOAD_ALL = "SELECT data FROM schedule_assignments";
     private static final String DELETE = "DELETE FROM schedule_assignments WHERE id = ?";
-    private final String url;
+    private final DataSource database;
     private final Gson gson = ScheduleAssignmentGson.create();
 
-    public PostgresScheduleAssignmentStore(String url) {
-        this.url = url;
+    public PostgresScheduleAssignmentStore(DataSource database) {
+        this.database = database;
         update(CREATE);
+        update(CREATE_INDEX);
     }
 
     @Override
     public void save(ScheduleAssignment assignment) {
-        update(SAVE, assignment.id(), gson.toJson(assignment));
+        update(SAVE, assignment.id(), assignment.assigneeId(), gson.toJson(assignment));
     }
 
     @Override
@@ -35,6 +40,11 @@ public class PostgresScheduleAssignmentStore implements ScheduleAssignmentStore 
             throw new ScheduleAssignmentNotFoundException("Schedule assignment not found: " + id);
         }
         return assignments.getFirst();
+    }
+
+    @Override
+    public List<ScheduleAssignment> loadOf(String assigneeId) {
+        return query(LOAD_OF, assigneeId);
     }
 
     @Override
@@ -80,6 +90,6 @@ public class PostgresScheduleAssignmentStore implements ScheduleAssignmentStore 
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url);
+        return database.getConnection();
     }
 }

@@ -20,32 +20,26 @@ public class ViewAssignedScheduleUseCase {
     }
 
     public ScheduleAssignment execute(String assigneeId, LocalDate date) {
-        checkHasAssignments(assigneeId);
-        return assignmentsOf(assigneeId).stream()
+        return currentOf(assignmentsOf(assigneeId), assigneeId, date);
+    }
+
+    private ScheduleAssignment currentOf(List<ScheduleAssignment> assignments, String assigneeId, LocalDate date) {
+        if (assignments.isEmpty()) {
+            throw new ScheduleNotAssignedException("No schedule assigned to " + assigneeId);
+        }
+        return assignments.stream()
                 .filter(assignment -> assignment.isBetween(date))
                 .findFirst()
                 .orElseThrow(() -> new DateOutOfPeriodException("No schedule for " + assigneeId + " on " + date));
     }
 
-    private void checkHasAssignments(String assigneeId) {
-        if (assignmentsOf(assigneeId).isEmpty()) {
-            throw new ScheduleNotAssignedException("No schedule assigned to " + assigneeId);
-        }
-    }
-
     private List<ScheduleAssignment> assignmentsOf(String assigneeId) {
-        return Stream.concat(ownAssignmentsOf(assigneeId).stream(), teamAssignmentsOf(assigneeId).stream()).toList();
-    }
-
-    private List<ScheduleAssignment> ownAssignmentsOf(String assigneeId) {
-        return store.loadAll().stream()
-                .filter(assignment -> assignment.isFor(assigneeId))
-                .toList();
+        return Stream.concat(store.loadOf(assigneeId).stream(), teamAssignmentsOf(assigneeId).stream()).toList();
     }
 
     private List<ScheduleAssignment> teamAssignmentsOf(String employeeId) {
         return employees.teamsOf(employeeId).stream()
-                .flatMap(teamId -> ownAssignmentsOf(teamId).stream())
+                .flatMap(teamId -> store.loadOf(teamId).stream())
                 .toList();
     }
 }

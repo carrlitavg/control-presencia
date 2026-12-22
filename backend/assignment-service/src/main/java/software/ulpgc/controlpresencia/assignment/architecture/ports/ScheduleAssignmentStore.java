@@ -7,6 +7,7 @@ import java.util.List;
 public interface ScheduleAssignmentStore {
     void save(ScheduleAssignment assignment);
     ScheduleAssignment load(String id);
+    List<ScheduleAssignment> loadOf(String assigneeId);
     List<ScheduleAssignment> loadAll();
     void delete(String id);
 }

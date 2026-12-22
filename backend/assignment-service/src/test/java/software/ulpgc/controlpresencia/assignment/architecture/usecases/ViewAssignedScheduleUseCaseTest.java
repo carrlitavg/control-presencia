@@ -5,12 +5,8 @@ import software.ulpgc.controlpresencia.assignment.architecture.domain.DateOutOfP
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotAssignedException;
 import software.ulpgc.controlpresencia.assignment.architecture.model.AssigneeType;
 import software.ulpgc.controlpresencia.assignment.architecture.model.ScheduleAssignment;
-import software.ulpgc.controlpresencia.assignment.architecture.ports.ScheduleAssignmentStore;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -58,39 +54,15 @@ class ViewAssignedScheduleUseCaseTest {
         assertThrows(DateOutOfPeriodException.class, () -> useCaseWith(storeWith(kitchen)).execute("e2", LocalDate.of(2027, 8, 1)));
     }
 
-    private ViewAssignedScheduleUseCase useCaseWith(MemoryStore store) {
+    private ViewAssignedScheduleUseCase useCaseWith(FakeScheduleAssignmentStore store) {
         return new ViewAssignedScheduleUseCase(store, new FakeEmployeeClient(Set.of("e1", "e2"), Map.of("t1", Set.of("e2"))));
     }
 
-    private MemoryStore storeWith(ScheduleAssignment... assignments) {
-        MemoryStore store = new MemoryStore();
+    private FakeScheduleAssignmentStore storeWith(ScheduleAssignment... assignments) {
+        FakeScheduleAssignmentStore store = new FakeScheduleAssignmentStore();
         for (ScheduleAssignment assignment : assignments) {
             store.save(assignment);
         }
         return store;
-    }
-
-    private static class MemoryStore implements ScheduleAssignmentStore {
-        private final Map<String, ScheduleAssignment> assignments = new HashMap<>();
-
-        @Override
-        public void save(ScheduleAssignment assignment) {
-            assignments.put(assignment.id(), assignment);
-        }
-
-        @Override
-        public ScheduleAssignment load(String id) {
-            return assignments.get(id);
-        }
-
-        @Override
-        public List<ScheduleAssignment> loadAll() {
-            return new ArrayList<>(assignments.values());
-        }
-
-        @Override
-        public void delete(String id) {
-            assignments.remove(id);
-        }
     }
 }
