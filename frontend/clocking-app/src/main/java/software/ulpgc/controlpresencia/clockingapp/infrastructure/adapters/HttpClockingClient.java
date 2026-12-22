@@ -12,6 +12,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 public class HttpClockingClient implements ClockingClient {
+    private static final String ORIGIN = "App de fichar";
     private final HttpRequester requester;
 
     public HttpClockingClient(String address) {
@@ -20,12 +21,12 @@ public class HttpClockingClient implements ClockingClient {
 
     @Override
     public void clockIn(String employeeId, ZoneId zone) {
-        requester.post("/clockings/in?" + queryOf(employeeId, zone), "");
+        requester.post("/clockings/in?" + queryOf(employeeId, zone));
     }
 
     @Override
     public void clockOut(String employeeId, ZoneId zone) {
-        requester.post("/clockings/out?" + queryOf(employeeId, zone), "");
+        requester.post("/clockings/out?" + queryOf(employeeId, zone));
     }
 
     @Override
@@ -37,10 +38,10 @@ public class HttpClockingClient implements ClockingClient {
     }
 
     private String queryOf(String employeeId, ZoneId zone) {
-        return "employee=" + HttpRequester.encoded(employeeId) + "&zone=" + HttpRequester.encoded(zone.getId());
+        return "employee=" + HttpRequester.encoded(employeeId) + "&zone=" + HttpRequester.encoded(zone.getId()) + "&origin=" + HttpRequester.encoded(ORIGIN);
     }
 
     private Clocking clockingOf(JsonObject json) {
-        return new Clocking(ClockingType.valueOf(json.get("type").getAsString()), ZonedDateTime.parse(json.get("moment").getAsString()));
+        return new Clocking(ClockingType.valueOf(json.get("type").getAsString()), ZonedDateTime.parse(json.get("moment").getAsString()), json.get("origin").getAsString());
     }
 }
