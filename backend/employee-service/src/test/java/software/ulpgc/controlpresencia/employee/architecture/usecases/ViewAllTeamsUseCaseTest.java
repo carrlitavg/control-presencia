@@ -17,6 +17,14 @@ class ViewAllTeamsUseCaseTest {
     }
 
     @Test
+    void should_order_them_by_name() {
+        FakeTeamStore store = new FakeTeamStore();
+        store.save(new Team("t2", "Sala", Set.of()));
+        store.save(new Team("t1", "Cocina", Set.of()));
+        assertEquals(List.of(new Team("t1", "Cocina", Set.of()), new Team("t2", "Sala", Set.of())), new ViewAllTeamsUseCase(store).execute());
+    }
+
+    @Test
     void should_return_an_empty_list_when_there_are_no_teams() {
         assertEquals(List.of(), new ViewAllTeamsUseCase(new FakeTeamStore()).execute());
     }

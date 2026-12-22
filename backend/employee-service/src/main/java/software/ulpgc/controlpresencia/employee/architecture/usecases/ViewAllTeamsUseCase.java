@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.employee.architecture.usecases;
 import software.ulpgc.controlpresencia.employee.architecture.model.Team;
 import software.ulpgc.controlpresencia.employee.architecture.ports.TeamStore;
 
+import java.util.Comparator;
 import java.util.List;
 
 public class ViewAllTeamsUseCase {
@@ -13,6 +14,8 @@ public class ViewAllTeamsUseCase {
     }
 
     public List<Team> execute() {
-        return store.loadAll();
+        return store.loadAll().stream()
+                .sorted(Comparator.comparing(Team::name))
+                .toList();
     }
 }

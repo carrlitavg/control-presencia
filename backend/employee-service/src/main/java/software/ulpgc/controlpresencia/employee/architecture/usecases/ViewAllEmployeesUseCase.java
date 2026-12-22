@@ -3,6 +3,7 @@ package software.ulpgc.controlpresencia.employee.architecture.usecases;
 import software.ulpgc.controlpresencia.employee.architecture.model.Employee;
 import software.ulpgc.controlpresencia.employee.architecture.ports.EmployeeStore;
 
+import java.util.Comparator;
 import java.util.List;
 
 public class ViewAllEmployeesUseCase {
@@ -13,6 +14,8 @@ public class ViewAllEmployeesUseCase {
     }
 
     public List<Employee> execute() {
-        return store.loadAll();
+        return store.loadAll().stream()
+                .sorted(Comparator.comparing(Employee::name))
+                .toList();
     }
 }
