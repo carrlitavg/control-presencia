@@ -12,8 +12,8 @@ import software.ulpgc.controlpresencia.uikit.Theme;
 import java.time.ZoneId;
 
 public class Main {
-    private static final HttpEmployeeClient employees = new HttpEmployeeClient("http://localhost:8080");
-    private static final HttpReportClient reports = new HttpReportClient("http://localhost:8084");
+    private static final HttpEmployeeClient employees = new HttpEmployeeClient(addressOf("EMPLOYEE_URL", "http://localhost:8080"));
+    private static final HttpReportClient reports = new HttpReportClient(addressOf("COMPLIANCE_URL", "http://localhost:8084"));
 
     static void main(String[] args) {
         Theme.setup();
@@ -22,5 +22,9 @@ public class Main {
         window.addSection("Hoy", Icons.today(), new TodaySection(employees, reports, ZoneId.systemDefault()));
         window.addSection("Incidencias", Icons.alert(), new ReportsSection(employees, reports, ZoneId.systemDefault()));
         window.setVisible(true);
+    }
+
+    private static String addressOf(String variable, String byDefault) {
+        return System.getenv().getOrDefault(variable, byDefault);
     }
 }

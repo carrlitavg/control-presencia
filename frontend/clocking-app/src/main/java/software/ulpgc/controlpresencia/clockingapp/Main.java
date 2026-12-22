@@ -17,8 +17,8 @@ import software.ulpgc.controlpresencia.uikit.Theme;
 import java.time.ZoneId;
 
 public class Main {
-    private static final HttpEmployeeClient employees = new HttpEmployeeClient("http://localhost:8080");
-    private static final HttpClockingClient clockings = new HttpClockingClient("http://localhost:8083");
+    private static final HttpEmployeeClient employees = new HttpEmployeeClient(addressOf("EMPLOYEE_URL", "http://localhost:8080"));
+    private static final HttpClockingClient clockings = new HttpClockingClient(addressOf("CLOCKING_URL", "http://localhost:8083"));
     private static final EmployeeSession session = new EmployeeSession();
 
     static void main(String[] args) {
@@ -35,6 +35,11 @@ public class Main {
     }
 
     private static ClockingMessage message() {
-        return new ClockingMessage(new HttpAssignmentClient("http://localhost:8082"), new HttpScheduleClient("http://localhost:8081"), ZoneId.systemDefault());
+        return new ClockingMessage(new HttpAssignmentClient(addressOf("ASSIGNMENT_URL", "http://localhost:8082")),
+                new HttpScheduleClient(addressOf("SCHEDULE_URL", "http://localhost:8081")), ZoneId.systemDefault());
+    }
+
+    private static String addressOf(String variable, String byDefault) {
+        return System.getenv().getOrDefault(variable, byDefault);
     }
 }

@@ -13,9 +13,9 @@ import software.ulpgc.controlpresencia.uikit.Icons;
 import software.ulpgc.controlpresencia.uikit.Theme;
 
 public class Main {
-    private static final HttpEmployeeClient employees = new HttpEmployeeClient("http://localhost:8080");
-    private static final HttpScheduleClient schedules = new HttpScheduleClient("http://localhost:8081");
-    private static final HttpAssignmentClient assignments = new HttpAssignmentClient("http://localhost:8082");
+    private static final HttpEmployeeClient employees = new HttpEmployeeClient(addressOf("EMPLOYEE_URL", "http://localhost:8080"));
+    private static final HttpScheduleClient schedules = new HttpScheduleClient(addressOf("SCHEDULE_URL", "http://localhost:8081"));
+    private static final HttpAssignmentClient assignments = new HttpAssignmentClient(addressOf("ASSIGNMENT_URL", "http://localhost:8082"));
 
     static void main(String[] args) {
         Theme.setup();
@@ -26,5 +26,9 @@ public class Main {
         window.addSection("Horarios", Icons.clock(), new SchedulesSection(schedules));
         window.addSection("Asignaciones", Icons.pen(), new AssignmentsSection(employees, schedules, assignments));
         window.setVisible(true);
+    }
+
+    private static String addressOf(String variable, String byDefault) {
+        return System.getenv().getOrDefault(variable, byDefault);
     }
 }
