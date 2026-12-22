@@ -5,16 +5,14 @@ import software.ulpgc.controlpresencia.assignment.architecture.ports.ScheduleAss
 
 import java.util.List;
 
-public class ViewScheduleAssignmentsUseCase {
+public class ViewAllScheduleAssignmentsUseCase {
     private final ScheduleAssignmentStore store;
 
-    public ViewScheduleAssignmentsUseCase(ScheduleAssignmentStore store) {
+    public ViewAllScheduleAssignmentsUseCase(ScheduleAssignmentStore store) {
         this.store = store;
     }
 
-    public List<ScheduleAssignment> execute(String assigneeId) {
-        return store.loadAll().stream()
-                .filter(assignment -> assignment.isFor(assigneeId))
-                .toList();
+    public List<ScheduleAssignment> execute() {
+        return store.loadAll();
     }
 }
