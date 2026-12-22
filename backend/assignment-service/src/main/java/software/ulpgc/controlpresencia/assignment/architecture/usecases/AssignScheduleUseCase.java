@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.assignment.architecture.usecases;
 
 import software.ulpgc.controlpresencia.assignment.architecture.domain.EmployeeNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.InvalidPeriodException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.OverlappingPeriodException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.TeamNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.model.AssigneeType;
@@ -28,6 +29,7 @@ public class AssignScheduleUseCase {
         checkValidPeriod(since, until);
         checkScheduleExists(scheduleId);
         checkAssigneeExists(assigneeId, assigneeType);
+        checkNoOverlap(assigneeId, since, until);
         ScheduleAssignment assignment = new ScheduleAssignment(UUID.randomUUID().toString(), scheduleId, assigneeId, assigneeType, since, until);
         store.save(assignment);
         return assignment.id();
@@ -62,6 +64,12 @@ public class AssignScheduleUseCase {
     private void checkEmployeeExists(String employeeId) {
         if (!employees.exists(employeeId)) {
             throw new EmployeeNotFoundException("Employee not found: " + employeeId);
+        }
+    }
+
+    private void checkNoOverlap(String assigneeId, LocalDate since, LocalDate until) {
+        if (store.loadOf(assigneeId).stream().anyMatch(assignment -> assignment.overlaps(since, until))) {
+            throw new OverlappingPeriodException("There is already a schedule for " + assigneeId + " between " + since + " and " + until);
         }
     }
 }

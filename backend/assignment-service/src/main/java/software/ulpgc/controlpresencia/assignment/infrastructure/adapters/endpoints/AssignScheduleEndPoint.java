@@ -4,6 +4,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.EmployeeNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.InvalidPeriodException;
+import software.ulpgc.controlpresencia.assignment.architecture.domain.OverlappingPeriodException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ScheduleNotFoundException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.ServiceUnavailableException;
 import software.ulpgc.controlpresencia.assignment.architecture.domain.TeamNotFoundException;
@@ -23,9 +24,12 @@ public class AssignScheduleEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.result(useCase.execute(required(context, "schedule"), required(context, "assignee"), typeOf(context), sinceOf(context), untilOf(context)));
+            context.result(useCase.execute(Parameters.required(context, "schedule"), Parameters.required(context, "assignee"), typeOf(context), sinceOf(context), untilOf(context)));
         } catch (ScheduleNotFoundException | EmployeeNotFoundException | TeamNotFoundException e) {
             context.status(404);
+            context.result(e.getMessage());
+        } catch (OverlappingPeriodException e) {
+            context.status(409);
             context.result(e.getMessage());
         } catch (ServiceUnavailableException e) {
             context.status(503);
@@ -37,21 +41,14 @@ public class AssignScheduleEndPoint implements Handler {
     }
 
     private AssigneeType typeOf(Context context) {
-        return AssigneeType.valueOf(required(context, "type"));
+        return AssigneeType.valueOf(Parameters.required(context, "type"));
     }
 
     private LocalDate sinceOf(Context context) {
-        return LocalDate.parse(required(context, "since"));
+        return LocalDate.parse(Parameters.required(context, "since"));
     }
 
     private LocalDate untilOf(Context context) {
-        return LocalDate.parse(required(context, "until"));
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return LocalDate.parse(Parameters.required(context, "until"));
     }
 }
