@@ -6,40 +6,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SideMenu extends JPanel {
+    private static final Color VEIL = new Color(255, 255, 255, 140);
     private static final int OPEN_WIDTH = 240;
     private static final int CLOSED_WIDTH = 76;
-    private final List<JButton> items = new ArrayList<>();
-    private final List<String> names = new ArrayList<>();
-    private final JPanel itemColumn = column();
+    private final List<MenuButton> items = new ArrayList<>();
+    private final JPanel itemColumn = Theme.column();
     private final JLabel title = Theme.label("Control de presencia", 14f, Font.BOLD, Theme.TEXT);
     private final Avatar avatar = new Avatar(40);
     private final JLabel user = Theme.label(" ", 14f, Font.BOLD, Theme.TEXT);
-    private final JButton logout = new JButton();
-    private boolean open = true;
-    private int selected;
+    private final MenuButton logout = new MenuButton("Cerrar sesión", Icons.exit());
+    private boolean isOpen = true;
 
     public SideMenu(Runnable exit) {
         super(new BorderLayout());
+        setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(16, 12, 18, 12));
+        setPreferredSize(new Dimension(OPEN_WIDTH, 0));
+        itemColumn.setAlignmentX(LEFT_ALIGNMENT);
         add(top(), BorderLayout.NORTH);
         add(bottom(), BorderLayout.SOUTH);
-        logout.setFocusable(false);
-        logout.setBorderPainted(false);
         logout.setBackground(Theme.SOFT);
         logout.setForeground(Theme.MUTED);
+        logout.setContentAreaFilled(true);
         logout.addActionListener(event -> exit.run());
-        refresh();
     }
 
-    public void addItem(String name, Icon icon, Runnable select) {
-        JButton item = item(icon);
-        int index = items.size();
-        item.addActionListener(event -> select(index, select));
+    public void addItem(String name, Icon icon, Runnable show) {
+        MenuButton item = new MenuButton(name, icon);
+        item.addActionListener(event -> select(item, show));
         items.add(item);
-        names.add(name);
         itemColumn.add(item);
         itemColumn.add(Box.createVerticalStrut(6));
-        refresh();
     }
 
     public void showUser(String name) {
@@ -51,119 +48,77 @@ public class SideMenu extends JPanel {
         items.getFirst().doClick();
     }
 
-    private void select(int index, Runnable select) {
-        selected = index;
-        select.run();
-        refresh();
+    private void select(MenuButton selected, Runnable show) {
+        items.forEach(item -> item.select(item == selected));
+        show.run();
+    }
+
+    private void toggle() {
+        if (isOpen) {
+            close();
+            return;
+        }
+        open();
+    }
+
+    private void open() {
+        resize(true, OPEN_WIDTH);
+        items.forEach(MenuButton::open);
+        logout.open();
+    }
+
+    private void close() {
+        resize(false, CLOSED_WIDTH);
+        items.forEach(MenuButton::close);
+        logout.close();
+    }
+
+    private void resize(boolean open, int width) {
+        isOpen = open;
+        title.setVisible(open);
+        user.setVisible(open);
+        setPreferredSize(new Dimension(width, 0));
+        revalidate();
     }
 
     private JPanel top() {
-        JPanel top = column();
-        JPanel head = new JPanel(new BorderLayout(8, 0));
-        head.setAlignmentX(LEFT_ALIGNMENT);
-        JButton toggle = item(Icons.bars());
-        toggle.addActionListener(event -> toggle());
-        head.add(toggle, BorderLayout.WEST);
-        title.setHorizontalAlignment(SwingConstants.LEFT);
-        head.add(title, BorderLayout.CENTER);
-        top.add(head);
+        JPanel top = Theme.column();
+        top.add(head());
         top.add(Box.createVerticalStrut(26));
-        itemColumn.setAlignmentX(LEFT_ALIGNMENT);
         top.add(itemColumn);
         return top;
     }
 
+    private JPanel head() {
+        JPanel head = Theme.panel(new BorderLayout(8, 0));
+        head.setAlignmentX(LEFT_ALIGNMENT);
+        MenuButton toggle = new MenuButton("", Icons.bars());
+        toggle.addActionListener(event -> toggle());
+        title.setHorizontalAlignment(SwingConstants.LEFT);
+        head.add(toggle, BorderLayout.WEST);
+        head.add(title, BorderLayout.CENTER);
+        return head;
+    }
+
     private JPanel bottom() {
-        JPanel bottom = column();
-        JPanel person = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        person.setAlignmentX(LEFT_ALIGNMENT);
-        person.add(avatar);
-        person.add(user);
-        bottom.add(person);
+        JPanel bottom = Theme.column();
+        bottom.add(person());
         bottom.add(Box.createVerticalStrut(12));
-        logout.setAlignmentX(LEFT_ALIGNMENT);
         bottom.add(logout);
         return bottom;
     }
 
-    private void toggle() {
-        open = !open;
-        refresh();
-    }
-
-    private void refresh() {
-        setPreferredSize(new Dimension(widthOf(), 0));
-        title.setVisible(open);
-        user.setVisible(open);
-        for (int i = 0; i < items.size(); i++) {
-            paint(items.get(i), i);
-        }
-        logout.setText(textOf("Cerrar sesión"));
-        logout.setIcon(Icons.exit());
-        logout.setMaximumSize(new Dimension(widthOf() - 24, 40));
-        revalidate();
-        repaint();
-    }
-
-    private void paint(JButton item, int index) {
-        item.setText(textOf(names.get(index)));
-        item.setHorizontalAlignment(alignment());
-        item.setMaximumSize(new Dimension(widthOf() - 24, 44));
-        item.setContentAreaFilled(index == selected);
-        item.setForeground(colorOf(index));
-    }
-
-    private Color colorOf(int index) {
-        if (index == selected) {
-            return Color.WHITE;
-        }
-        return Theme.TEXT;
-    }
-
-    private String textOf(String text) {
-        if (open) {
-            return text;
-        }
-        return "";
-    }
-
-    private int alignment() {
-        if (open) {
-            return SwingConstants.LEFT;
-        }
-        return SwingConstants.CENTER;
-    }
-
-    private int widthOf() {
-        if (open) {
-            return OPEN_WIDTH;
-        }
-        return CLOSED_WIDTH;
-    }
-
-    private static JButton item(Icon icon) {
-        JButton item = new JButton(icon);
-        item.setBackground(Theme.ACCENT);
-        item.setForeground(Theme.TEXT);
-        item.setContentAreaFilled(false);
-        item.setBorderPainted(false);
-        item.setFocusable(false);
-        item.setIconTextGap(14);
-        item.setFont(item.getFont().deriveFont(Font.BOLD, 15f));
-        item.setAlignmentX(LEFT_ALIGNMENT);
-        item.setMargin(new Insets(10, 14, 10, 14));
-        return item;
-    }
-
-    private static JPanel column() {
-        JPanel column = new JPanel();
-        column.setLayout(new BoxLayout(column, BoxLayout.Y_AXIS));
-        return column;
+    private JPanel person() {
+        JPanel person = Theme.panel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        person.setAlignmentX(LEFT_ALIGNMENT);
+        person.add(avatar);
+        person.add(user);
+        return person;
     }
 
     @Override
     protected void paintComponent(Graphics g) {
-        g.setColor(new Color(255, 255, 255, 140));
+        g.setColor(VEIL);
         g.fillRect(0, 0, getWidth(), getHeight());
         g.setColor(Theme.LINE);
         g.fillRect(getWidth() - 1, 0, 1, getHeight());
