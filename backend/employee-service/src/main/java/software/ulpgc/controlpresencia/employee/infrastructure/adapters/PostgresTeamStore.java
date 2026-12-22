@@ -9,16 +9,18 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.sql.DataSource;
+
 public class PostgresTeamStore implements TeamStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, data TEXT NOT NULL)";
     private static final String SAVE = "INSERT INTO teams (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data";
     private static final String LOAD = "SELECT data FROM teams WHERE id = ?";
     private static final String LOAD_ALL = "SELECT data FROM teams";
-    private final String url;
+    private final DataSource database;
     private final Gson gson = new Gson();
 
-    public PostgresTeamStore(String url) {
-        this.url = url;
+    public PostgresTeamStore(DataSource database) {
+        this.database = database;
         update(CREATE);
     }
 
@@ -74,6 +76,6 @@ public class PostgresTeamStore implements TeamStore {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url);
+        return database.getConnection();
     }
 }

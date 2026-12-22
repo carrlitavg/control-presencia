@@ -9,16 +9,18 @@ import java.sql.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import javax.sql.DataSource;
+
 public class PostgresScheduleStore implements ScheduleStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS schedules (id TEXT PRIMARY KEY, data TEXT NOT NULL)";
     private static final String SAVE = "INSERT INTO schedules (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data";
     private static final String LOAD = "SELECT id, data FROM schedules WHERE id = ?";
     private static final String LOAD_ALL = "SELECT id, data FROM schedules";
-    private final String url;
+    private final DataSource database;
     private final Gson gson = ScheduleGson.create();
 
-    public PostgresScheduleStore(String url) {
-        this.url = url;
+    public PostgresScheduleStore(DataSource database) {
+        this.database = database;
         update(CREATE);
     }
 
@@ -74,6 +76,6 @@ public class PostgresScheduleStore implements ScheduleStore {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url);
+        return database.getConnection();
     }
 }

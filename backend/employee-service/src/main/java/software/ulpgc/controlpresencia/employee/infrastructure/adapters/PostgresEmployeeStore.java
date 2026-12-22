@@ -9,16 +9,18 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.sql.DataSource;
+
 public class PostgresEmployeeStore implements EmployeeStore {
     private static final String CREATE = "CREATE TABLE IF NOT EXISTS employees (id TEXT PRIMARY KEY, data TEXT NOT NULL)";
     private static final String SAVE = "INSERT INTO employees (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data";
     private static final String LOAD = "SELECT data FROM employees WHERE id = ?";
     private static final String LOAD_ALL = "SELECT data FROM employees";
-    private final String url;
+    private final DataSource database;
     private final Gson gson = new Gson();
 
-    public PostgresEmployeeStore(String url) {
-        this.url = url;
+    public PostgresEmployeeStore(DataSource database) {
+        this.database = database;
         update(CREATE);
     }
 
@@ -74,6 +76,6 @@ public class PostgresEmployeeStore implements EmployeeStore {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(url);
+        return database.getConnection();
     }
 }

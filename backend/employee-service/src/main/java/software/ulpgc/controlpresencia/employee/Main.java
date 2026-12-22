@@ -1,5 +1,6 @@
 package software.ulpgc.controlpresencia.employee;
 
+import com.zaxxer.hikari.HikariDataSource;
 import software.ulpgc.controlpresencia.employee.architecture.ports.EmployeeStore;
 import software.ulpgc.controlpresencia.employee.architecture.ports.TeamStore;
 import software.ulpgc.controlpresencia.employee.architecture.usecases.AddTeamMemberUseCase;
@@ -22,7 +23,11 @@ import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoint
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.ViewEmployeeTeamsEndPoint;
 import software.ulpgc.controlpresencia.employee.infrastructure.adapters.endpoints.ViewTeamEndPoint;
 
+import javax.sql.DataSource;
+
 public class Main {
+    private static final DataSource database = database();
+
     static void main(String[] args) {
         new Webservice(args[0], Integer.parseInt(args[1]),
                 new RegisterEmployeeEndPoint(new RegisterEmployeeUseCase(employeeStore())),
@@ -37,10 +42,16 @@ public class Main {
     }
 
     private static EmployeeStore employeeStore() {
-        return new PostgresEmployeeStore(System.getenv("DATABASE_URL"));
+        return new PostgresEmployeeStore(database);
     }
 
     private static TeamStore teamStore() {
-        return new PostgresTeamStore(System.getenv("DATABASE_URL"));
+        return new PostgresTeamStore(database);
+    }
+
+    private static DataSource database() {
+        HikariDataSource database = new HikariDataSource();
+        database.setJdbcUrl(System.getenv("DATABASE_URL"));
+        return database;
     }
 }
