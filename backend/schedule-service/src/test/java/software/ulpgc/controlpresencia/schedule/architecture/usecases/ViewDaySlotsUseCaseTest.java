@@ -8,6 +8,7 @@ import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSch
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 
@@ -50,6 +51,6 @@ class ViewDaySlotsUseCaseTest {
     }
 
     private TimeSlot morning() {
-        return TimeSlot.between("08:00", "15:00");
+        return new TimeSlot(LocalTime.parse("08:00"), LocalTime.parse("15:00"));
     }
 }

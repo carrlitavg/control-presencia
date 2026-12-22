@@ -6,6 +6,7 @@ import software.ulpgc.controlpresencia.schedule.architecture.domain.ScheduleNotF
 import software.ulpgc.controlpresencia.schedule.architecture.model.ContinuousSchedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
 
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,6 +25,6 @@ class ViewScheduleUseCaseTest {
     }
 
     private ScheduleCalendar office() {
-        return new ScheduleCalendar("Oficina", new ContinuousSchedule(TimeSlot.between("08:00", "15:00")), List.of());
+        return new ScheduleCalendar("Oficina", new ContinuousSchedule(new TimeSlot(LocalTime.parse("08:00"), LocalTime.parse("15:00"))), List.of());
     }
 }
