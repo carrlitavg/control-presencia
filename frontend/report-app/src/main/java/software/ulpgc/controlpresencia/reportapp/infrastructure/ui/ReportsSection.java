@@ -5,6 +5,7 @@ import software.ulpgc.controlpresencia.reportapp.architecture.model.DailyReport;
 import software.ulpgc.controlpresencia.reportapp.architecture.model.Employee;
 import software.ulpgc.controlpresencia.reportapp.architecture.ports.EmployeeClient;
 import software.ulpgc.controlpresencia.reportapp.architecture.ports.ReportClient;
+import software.ulpgc.controlpresencia.uikit.BackgroundTask;
 import software.ulpgc.controlpresencia.uikit.DateField;
 import software.ulpgc.controlpresencia.uikit.RefreshingComboBox;
 import software.ulpgc.controlpresencia.uikit.RoundPanel;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ReportsSection implements Section {
+    private static final List<Integer> WIDTHS = List.of(150, 110, 200, 100, 180, 130);
     private final EmployeeClient employees;
     private final ReportClient reports;
     private final ZoneId zone;
@@ -26,7 +28,8 @@ public class ReportsSection implements Section {
     private final DateField fromField;
     private final DateField toField;
     private final ReportTableModel table = new ReportTableModel();
-    private final JLabel errorLabel = Theme.label(" ", 14f, Font.BOLD, Theme.RED);
+    private final JLabel messageLabel = Theme.label(" ", 14f, Font.BOLD, Theme.MUTED);
+    private List<Employee> staff = List.of();
 
     public ReportsSection(EmployeeClient employees, ReportClient reports, ZoneId zone) {
         this.employees = employees;
@@ -38,10 +41,10 @@ public class ReportsSection implements Section {
 
     @Override
     public JComponent view() {
-        JPanel panel = new JPanel(new BorderLayout(0, 14));
+        JPanel panel = Theme.panel(new BorderLayout(0, 14));
         panel.add(filters(), BorderLayout.NORTH);
         panel.add(tableCard(), BorderLayout.CENTER);
-        panel.add(errorLabel, BorderLayout.SOUTH);
+        panel.add(messageLabel, BorderLayout.SOUTH);
         return panel;
     }
 
@@ -66,31 +69,42 @@ public class ReportsSection implements Section {
     private RoundPanel tableCard() {
         JTable view = new JTable(table);
         view.setDefaultRenderer(Object.class, new IncidentColorRenderer());
-        view.getColumnModel().getColumn(2).setPreferredWidth(240);
-        view.getColumnModel().getColumn(4).setPreferredWidth(200);
+        for (int column = 0; column < WIDTHS.size(); column++) {
+            view.getColumnModel().getColumn(column).setPreferredWidth(WIDTHS.get(column));
+        }
         view.setShowVerticalLines(false);
-        JScrollPane scroll = new JScrollPane(view);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
         RoundPanel card = new RoundPanel();
         card.setLayout(new BorderLayout());
-        card.add(scroll);
+        card.add(Theme.scroll(view));
         return card;
     }
 
     private void consult() {
-        try {
-            table.show(reportsOfSelected(), employees.all());
-            errorLabel.setText(" ");
-        } catch (RequestFailedException e) {
-            errorLabel.setText(e.getMessage());
-        }
+        Employee employee = employeeBox.selected();
+        LocalDate from = fromField.date();
+        LocalDate to = toField.date();
+        messageLabel.setText("Consultando...");
+        new BackgroundTask<>(() -> reportsOf(employee, from, to), this::show, messageLabel::setText).execute();
     }
 
-    private List<DailyReport> reportsOfSelected() {
-        if (employeeBox.selected() == Employee.EVERYONE) {
-            return reports.reportsOfEveryone(fromField.date(), toField.date(), zone);
+    private void show(List<DailyReport> found) {
+        table.show(found, staff);
+        messageLabel.setText(summaryOf(found));
+    }
+
+    private String summaryOf(List<DailyReport> found) {
+        if (found.isEmpty()) {
+            return "No hay días con horario en esas fechas";
         }
-        return reports.reportsOf(employeeBox.selected().id(), fromField.date(), toField.date(), zone);
+        return "Jornadas encontradas: " + found.size();
+    }
+
+    private List<DailyReport> reportsOf(Employee employee, LocalDate from, LocalDate to) {
+        staff = employees.all();
+        if (employee == Employee.EVERYONE) {
+            return reports.reportsOfEveryone(from, to, zone);
+        }
+        return reports.reportsOf(employee.id(), from, to, zone);
     }
 
     private List<Employee> everyoneAndEmployees() {
@@ -98,7 +112,7 @@ public class ReportsSection implements Section {
         try {
             list.addAll(employees.all());
         } catch (RequestFailedException e) {
-            errorLabel.setText(e.getMessage());
+            messageLabel.setText(e.getMessage());
         }
         return list;
     }
