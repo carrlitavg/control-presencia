@@ -12,12 +12,6 @@
 
     <artifactId>compliance-service</artifactId>
 
-    <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>io.javalin</groupId>
