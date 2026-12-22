@@ -48,7 +48,7 @@ public class ClockSection implements Section {
         card.add(buttons());
         card.add(Box.createVerticalStrut(22));
         card.add(messageLabel);
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 0));
+        JPanel row = Theme.panel(new FlowLayout(FlowLayout.CENTER, 18, 0));
         row.add(card);
         row.add(recent);
         return AppWindow.centered(row);
@@ -56,14 +56,17 @@ public class ClockSection implements Section {
 
     @Override
     public void refresh() {
-        scheduleLabel.setText(message.today(session.employee()));
-        messageLabel.setText(" ");
-        recent.show(clockings.historyOf(session.employee().id()));
+        try {
+            scheduleLabel.setText(message.today(session.employee()));
+            show(" ", Theme.GREEN);
+            showRecent();
+        } catch (RequestFailedException e) {
+            show(e.getMessage(), Theme.RED);
+        }
     }
 
     private JPanel buttons() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
-        panel.setOpaque(false);
+        JPanel panel = Theme.panel(new FlowLayout(FlowLayout.CENTER, 14, 0));
         panel.add(big(Theme.button("Entrada", Theme.GREEN, this::clockIn)));
         panel.add(big(Theme.button("Salida", Theme.RED, this::clockOut)));
         return panel;
@@ -73,7 +76,7 @@ public class ClockSection implements Section {
         try {
             clockings.clockIn(session.employee().id(), zone);
             show(message.welcome(session.employee()), Theme.GREEN);
-            recent.show(clockings.historyOf(session.employee().id()));
+            showRecent();
         } catch (RequestFailedException e) {
             show(e.getMessage(), Theme.RED);
         }
@@ -83,10 +86,14 @@ public class ClockSection implements Section {
         try {
             clockings.clockOut(session.employee().id(), zone);
             show(message.goodbye(session.employee()), Theme.GREEN);
-            recent.show(clockings.historyOf(session.employee().id()));
+            showRecent();
         } catch (RequestFailedException e) {
             show(e.getMessage(), Theme.RED);
         }
+    }
+
+    private void showRecent() {
+        recent.show(clockings.historyOf(session.employee().id()));
     }
 
     private void show(String text, Color color) {

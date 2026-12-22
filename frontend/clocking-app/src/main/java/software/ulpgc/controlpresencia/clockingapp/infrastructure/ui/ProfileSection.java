@@ -1,5 +1,6 @@
 package software.ulpgc.controlpresencia.clockingapp.infrastructure.ui;
 
+import software.ulpgc.controlpresencia.clockingapp.architecture.domain.RequestFailedException;
 import software.ulpgc.controlpresencia.clockingapp.architecture.ports.ClockingClient;
 import software.ulpgc.controlpresencia.clockingapp.architecture.ports.EmployeeClient;
 import software.ulpgc.controlpresencia.uikit.AppWindow;
@@ -10,6 +11,7 @@ import software.ulpgc.controlpresencia.uikit.Theme;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class ProfileSection implements Section {
     private final EmployeeClient employees;
@@ -50,15 +52,23 @@ public class ProfileSection implements Section {
     public void refresh() {
         avatar.show(session.employee().name());
         nameLabel.setText(session.employee().name());
-        teamsLabel.setText(teamsText());
+        try {
+            showDetails(employees.teamsOf(session.employee().id()));
+        } catch (RequestFailedException e) {
+            Theme.error(avatar, e.getMessage());
+        }
+    }
+
+    private void showDetails(List<String> teams) {
+        teamsLabel.setText(textOf(teams));
         scheduleLabel.setText(message.today(session.employee()));
         countLabel.setText(clockings.historyOf(session.employee().id()).size() + " fichajes registrados");
     }
 
-    private String teamsText() {
-        if (employees.teamsOf(session.employee().id()).isEmpty()) {
+    private String textOf(List<String> teams) {
+        if (teams.isEmpty()) {
             return "Sin equipo";
         }
-        return "Equipo: " + String.join(", ", employees.teamsOf(session.employee().id()));
+        return "Equipo: " + String.join(", ", teams);
     }
 }
