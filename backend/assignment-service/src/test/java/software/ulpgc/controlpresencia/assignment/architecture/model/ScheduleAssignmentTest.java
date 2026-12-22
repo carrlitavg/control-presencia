@@ -26,10 +26,12 @@ class ScheduleAssignmentTest {
     }
 
     @Test
-    void should_say_if_it_is_for_an_assignee() {
-        ScheduleAssignment assignment = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31));
-        assertTrue(assignment.isFor("e1"));
-        assertFalse(assignment.isFor("e2"));
+    void should_say_if_it_overlaps_another_period() {
+        ScheduleAssignment assignment = new ScheduleAssignment("a1", "s1", "e1", AssigneeType.Employee, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 3, 31));
+        assertTrue(assignment.overlaps(LocalDate.of(2027, 3, 31), LocalDate.of(2027, 6, 30)));
+        assertTrue(assignment.overlaps(LocalDate.of(2026, 1, 1), LocalDate.of(2027, 12, 31)));
+        assertFalse(assignment.overlaps(LocalDate.of(2027, 4, 1), LocalDate.of(2027, 6, 30)));
+        assertFalse(assignment.overlaps(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)));
     }
 
     @Test
