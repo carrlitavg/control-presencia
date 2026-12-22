@@ -44,6 +44,31 @@ public class Theme {
         return JOptionPane.showConfirmDialog(parent, question, "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
+    public static void error(Component parent, String message) {
+        JOptionPane.showMessageDialog(parent, message, "Algo ha fallado", JOptionPane.ERROR_MESSAGE);
+    }
+
+    public static JPanel panel(LayoutManager layout) {
+        JPanel panel = new JPanel(layout);
+        panel.setOpaque(false);
+        return panel;
+    }
+
+    public static JPanel column() {
+        JPanel column = panel(new FlowLayout());
+        column.setLayout(new BoxLayout(column, BoxLayout.Y_AXIS));
+        return column;
+    }
+
+    public static JScrollPane scroll(JComponent view) {
+        JScrollPane scroll = new JScrollPane(view);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        return scroll;
+    }
+
     public static JLabel title(String text) {
         return label(text, 26f, Font.BOLD, TEXT);
     }
@@ -60,6 +85,12 @@ public class Theme {
         return label;
     }
 
+    public static JLabel left(JLabel label) {
+        label.setHorizontalAlignment(SwingConstants.LEFT);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return label;
+    }
+
     public static JButton button(String text, Color color, Runnable action) {
         JButton button = new JButton(text);
         button.setBackground(color);
@@ -71,8 +102,8 @@ public class Theme {
         return button;
     }
 
-    public static JTextField field(String hint, int columns) {
-        JTextField field = new JTextField(columns);
+    public static JTextField field(String hint) {
+        JTextField field = new JTextField();
         field.putClientProperty("JTextField.placeholderText", hint);
         field.setPreferredSize(new Dimension(280, 36));
         field.setMaximumSize(new Dimension(320, 36));
@@ -87,10 +118,9 @@ public class Theme {
         return box;
     }
 
-    public static JSpinner small(JSpinner spinner) {
+    public static void small(JSpinner spinner) {
         spinner.setPreferredSize(new Dimension(130, 36));
         spinner.setMaximumSize(new Dimension(150, 36));
         spinner.setAlignmentX(Component.CENTER_ALIGNMENT);
-        return spinner;
     }
 }

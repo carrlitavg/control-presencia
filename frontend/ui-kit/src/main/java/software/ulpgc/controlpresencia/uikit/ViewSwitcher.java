@@ -5,12 +5,13 @@ import java.awt.*;
 
 public class ViewSwitcher extends JPanel {
     private final CardLayout views = new CardLayout();
-    private final JPanel content = new JPanel(views);
+    private final JPanel content = Theme.panel(views);
     private final ButtonGroup group = new ButtonGroup();
-    private final JPanel tabs = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
+    private final JPanel tabs = Theme.panel(new FlowLayout(FlowLayout.CENTER, 8, 0));
 
     public ViewSwitcher(String listName, JComponent list, String formName, JComponent form) {
         super(new BorderLayout(0, 20));
+        setOpaque(false);
         add(tabs, BorderLayout.NORTH);
         add(content, BorderLayout.CENTER);
         addView(listName, list);
@@ -31,10 +32,7 @@ public class ViewSwitcher extends JPanel {
     }
 
     private static JScrollPane centered(JComponent form) {
-        form.setPreferredSize(new Dimension(Math.max(480, form.getPreferredSize().width), form.getPreferredSize().height + 30));
-        JScrollPane scroll = new JScrollPane(AppWindow.centered(form));
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-        return scroll;
+        form.add(Box.createRigidArea(new Dimension(440, 30)));
+        return Theme.scroll(AppWindow.centered(form));
     }
 }

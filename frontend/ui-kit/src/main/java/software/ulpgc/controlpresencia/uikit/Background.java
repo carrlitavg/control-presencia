@@ -2,7 +2,6 @@ package software.ulpgc.controlpresencia.uikit;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ContainerEvent;
 import java.awt.geom.Point2D;
 
 public class Background extends JPanel {
@@ -13,7 +12,6 @@ public class Background extends JPanel {
 
     public Background() {
         super(new BorderLayout());
-        Toolkit.getDefaultToolkit().addAWTEventListener(event -> seeThrough((ContainerEvent) event), AWTEvent.CONTAINER_EVENT_MASK);
     }
 
     @Override
@@ -22,23 +20,6 @@ public class Background extends JPanel {
         g.setPaint(gradient());
         g.fillRect(0, 0, getWidth(), getHeight());
         g.dispose();
-    }
-
-    private void seeThrough(ContainerEvent event) {
-        if (event.getID() == ContainerEvent.COMPONENT_ADDED && SwingUtilities.isDescendingFrom(event.getChild(), this)) {
-            seeThrough(event.getChild());
-        }
-    }
-
-    private void seeThrough(Component component) {
-        if (component instanceof JPanel || component instanceof JScrollPane || component instanceof JViewport) {
-            ((JComponent) component).setOpaque(false);
-        }
-        if (component instanceof Container container) {
-            for (Component child : container.getComponents()) {
-                seeThrough(child);
-            }
-        }
     }
 
     private RadialGradientPaint gradient() {

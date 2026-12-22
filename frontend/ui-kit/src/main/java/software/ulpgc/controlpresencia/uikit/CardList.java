@@ -9,7 +9,10 @@ public class CardList extends JScrollPane {
     public CardList() {
         cards.setLayout(new BoxLayout(cards, BoxLayout.Y_AXIS));
         cards.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        cards.setOpaque(false);
         setViewportView(cards);
+        setOpaque(false);
+        getViewport().setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder());
         getVerticalScrollBar().setUnitIncrement(16);
     }

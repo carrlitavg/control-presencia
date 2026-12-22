@@ -20,6 +20,6 @@ public class TimeField extends JSpinner {
     }
 
     private static Date dateOf(LocalTime time) {
-        return Date.from(time.atDate(LocalDate.now()).atZone(ZoneId.systemDefault()).toInstant());
+        return Date.from(time.atDate(LocalDate.EPOCH).atZone(ZoneId.systemDefault()).toInstant());
     }
 }
