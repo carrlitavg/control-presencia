@@ -5,22 +5,22 @@ import java.awt.*;
 
 public class AppWindow extends JFrame {
     private final CardLayout screens = new CardLayout();
-    private final JPanel root = new JPanel(screens);
+    private final JPanel root = Theme.panel(screens);
     private final CardLayout sections = new CardLayout();
-    private final JPanel content = new JPanel(sections);
+    private final JPanel content = Theme.panel(sections);
     private final SideMenu menu = new SideMenu(this::confirmExit);
 
     public AppWindow(String title) {
         setTitle(title);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setContentPane(new Background());
-        JPanel main = new JPanel(new BorderLayout());
+        JPanel main = Theme.panel(new BorderLayout());
         main.add(menu, BorderLayout.WEST);
         content.setBorder(BorderFactory.createEmptyBorder(28, 34, 28, 34));
         main.add(content, BorderLayout.CENTER);
         root.add(main, "main");
         add(root);
-        setMinimumSize(new Dimension(1000, 640));
+        setMinimumSize(new Dimension(1080, 640));
         setSize(1180, 740);
         setLocationRelativeTo(null);
     }
@@ -41,18 +41,14 @@ public class AppWindow extends JFrame {
         menu.selectFirst();
     }
 
-    public void exit() {
-        screens.show(root, "welcome");
-    }
-
     private void confirmExit() {
         if (Theme.confirm(this, "¿Seguro que quieres cerrar sesión?")) {
-            exit();
+            screens.show(root, "welcome");
         }
     }
 
     public static JPanel centered(JComponent component) {
-        JPanel panel = new JPanel(new GridBagLayout());
+        JPanel panel = Theme.panel(new GridBagLayout());
         panel.add(component);
         return panel;
     }
