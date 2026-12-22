@@ -25,19 +25,7 @@ public class HttpRequester {
     }
 
     public String get(String path) {
-        return bodyOf(response(path));
-    }
-
-    public HttpResponse<String> response(String path) {
-        return send(builderOf(path).GET().build());
-    }
-
-    public String post(String path, String body) {
-        return bodyOf(send(builderOf(path).POST(HttpRequest.BodyPublishers.ofString(body)).build()));
-    }
-
-    public String delete(String path) {
-        return bodyOf(send(builderOf(path).DELETE().build()));
+        return bodyOf(send(requestOf(path)));
     }
 
     public static String encoded(String value) {
@@ -61,7 +49,7 @@ public class HttpRequester {
         return response.body();
     }
 
-    private HttpRequest.Builder builderOf(String path) {
-        return HttpRequest.newBuilder(URI.create(address + path));
+    private HttpRequest requestOf(String path) {
+        return HttpRequest.newBuilder(URI.create(address + path)).GET().build();
     }
 }

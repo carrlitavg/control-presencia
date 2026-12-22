@@ -9,6 +9,7 @@ import software.ulpgc.controlpresencia.scheduleapp.architecture.ports.ScheduleCl
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,7 @@ public class HttpScheduleClient implements ScheduleClient {
     public List<Schedule> all() {
         return JsonParser.parseString(requester.get("/schedules")).getAsJsonObject().entrySet().stream()
                 .map(this::scheduleOf)
+                .sorted(Comparator.comparing(Schedule::name))
                 .toList();
     }
 
@@ -41,7 +43,7 @@ public class HttpScheduleClient implements ScheduleClient {
 
     @Override
     public void addHoliday(String scheduleId, LocalDate date) {
-        requester.post("/schedules/" + HttpRequester.encoded(scheduleId) + "/holidays?date=" + date, "");
+        requester.post("/schedules/" + HttpRequester.encoded(scheduleId) + "/holidays?date=" + date);
     }
 
     private Schedule scheduleOf(Map.Entry<String, JsonElement> entry) {

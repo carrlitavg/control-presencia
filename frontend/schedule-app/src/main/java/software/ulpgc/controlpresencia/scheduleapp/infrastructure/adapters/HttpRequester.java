@@ -15,6 +15,7 @@ public class HttpRequester {
     private static final Map<Integer, String> MESSAGES = Map.of(
             400, "Faltan datos o hay alguno mal escrito",
             404, "Esa persona, equipo u horario no existe",
+            409, "Ya tiene un horario en esas fechas: quítaselo antes o elige otras",
             503, "Un servicio del sistema no responde, prueba en un momento"
     );
     private final String address;
@@ -25,19 +26,19 @@ public class HttpRequester {
     }
 
     public String get(String path) {
-        return bodyOf(response(path));
+        return bodyOf(send(builderOf(path).GET().build()));
     }
 
-    public HttpResponse<String> response(String path) {
-        return send(builderOf(path).GET().build());
+    public void post(String path) {
+        post(path, "");
     }
 
-    public String post(String path, String body) {
-        return bodyOf(send(builderOf(path).POST(HttpRequest.BodyPublishers.ofString(body)).build()));
+    public void post(String path, String body) {
+        bodyOf(send(builderOf(path).POST(HttpRequest.BodyPublishers.ofString(body)).build()));
     }
 
-    public String delete(String path) {
-        return bodyOf(send(builderOf(path).DELETE().build()));
+    public void delete(String path) {
+        bodyOf(send(builderOf(path).DELETE().build()));
     }
 
     public static String encoded(String value) {

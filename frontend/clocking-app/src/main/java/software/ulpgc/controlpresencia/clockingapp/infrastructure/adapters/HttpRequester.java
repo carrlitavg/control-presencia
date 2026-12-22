@@ -33,12 +33,8 @@ public class HttpRequester {
         return send(builderOf(path).GET().build());
     }
 
-    public String post(String path, String body) {
-        return bodyOf(send(builderOf(path).POST(HttpRequest.BodyPublishers.ofString(body)).build()));
-    }
-
-    public String delete(String path) {
-        return bodyOf(send(builderOf(path).DELETE().build()));
+    public void post(String path) {
+        bodyOf(send(builderOf(path).POST(HttpRequest.BodyPublishers.noBody()).build()));
     }
 
     public static String encoded(String value) {
@@ -55,7 +51,7 @@ public class HttpRequester {
         }
     }
 
-    private String bodyOf(HttpResponse<String> response) {
+    public static String bodyOf(HttpResponse<String> response) {
         if (response.statusCode() >= 400) {
             throw new RequestFailedException(MESSAGES.getOrDefault(response.statusCode(), "Algo ha fallado en el servidor"));
         }

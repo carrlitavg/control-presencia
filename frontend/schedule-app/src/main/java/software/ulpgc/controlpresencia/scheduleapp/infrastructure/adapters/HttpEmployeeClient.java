@@ -25,7 +25,7 @@ public class HttpEmployeeClient implements EmployeeClient {
 
     @Override
     public void register(String name) {
-        requester.post("/employees?name=" + HttpRequester.encoded(name), "");
+        requester.post("/employees?name=" + HttpRequester.encoded(name));
     }
 
     @Override
@@ -37,12 +37,12 @@ public class HttpEmployeeClient implements EmployeeClient {
 
     @Override
     public void createTeam(String name) {
-        requester.post("/teams?name=" + HttpRequester.encoded(name), "");
+        requester.post("/teams?name=" + HttpRequester.encoded(name));
     }
 
     @Override
     public void addMember(String teamId, String employeeId) {
-        requester.post("/teams/" + HttpRequester.encoded(teamId) + "/members?employee=" + HttpRequester.encoded(employeeId), "");
+        requester.post("/teams/" + HttpRequester.encoded(teamId) + "/members?employee=" + HttpRequester.encoded(employeeId));
     }
 
     private List<JsonObject> objectsOf(String path) {

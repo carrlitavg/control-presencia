@@ -17,9 +17,9 @@ public class HttpAssignmentClient implements AssignmentClient {
     @Override
     public Optional<String> scheduleIdOf(String employeeId, LocalDate date) {
         HttpResponse<String> response = requester.response("/schedule-assignments/current?assignee=" + HttpRequester.encoded(employeeId) + "&date=" + date);
-        if (response.statusCode() != 200) {
+        if (response.statusCode() == 404) {
             return Optional.empty();
         }
-        return Optional.of(JsonParser.parseString(response.body()).getAsJsonObject().get("scheduleId").getAsString());
+        return Optional.of(JsonParser.parseString(HttpRequester.bodyOf(response)).getAsJsonObject().get("scheduleId").getAsString());
     }
 }
