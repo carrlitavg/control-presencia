@@ -2,6 +2,7 @@ package software.ulpgc.controlpresencia.schedule.infrastructure.adapters;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.schedule.architecture.model.*;
 
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class InterfaceConverterTest {
     @Test
     void should_write_the_type_of_the_schedule() {
-        assertTrue(gson().toJson(office(), Schedule.class).contains("ContinuousSchedule"));
+        assertTrue(gson().toJson(office(), Schedule.class).startsWith("{\"type\":\"ContinuousSchedule\""));
     }
 
     @Test
@@ -32,6 +33,16 @@ class InterfaceConverterTest {
         assertEquals(hospital(), roundTrip(hospital()));
     }
 
+    @Test
+    void should_reject_an_unknown_type() {
+        assertThrows(JsonParseException.class, () -> gson().fromJson("{\"type\":\"java.lang.String\",\"data\":\"hola\"}", Schedule.class));
+    }
+
+    @Test
+    void should_reject_a_schedule_without_type() {
+        assertThrows(JsonParseException.class, () -> gson().fromJson("{\"data\":{}}", Schedule.class));
+    }
+
     private Schedule roundTrip(Schedule schedule) {
         return gson().fromJson(gson().toJson(schedule, Schedule.class), Schedule.class);
     }
@@ -40,16 +51,16 @@ class InterfaceConverterTest {
         return new GsonBuilder()
                 .registerTypeAdapter(LocalTime.class, new LocalTimeConverter())
                 .registerTypeAdapter(LocalDate.class, new LocalDateConverter())
-                .registerTypeAdapter(Schedule.class, new InterfaceConverter<Schedule>())
+                .registerTypeAdapter(Schedule.class, new InterfaceConverter<Schedule>(List.of(ContinuousSchedule.class, SplitSchedule.class, ShiftSchedule.class, DayOff.class)))
                 .create();
     }
 
     private Schedule office() {
-        return new ContinuousSchedule(TimeSlot.between("08:00", "15:00"));
+        return new ContinuousSchedule(new TimeSlot(LocalTime.parse("08:00"), LocalTime.parse("15:00")));
     }
 
     private Schedule restaurant() {
-        return new SplitSchedule(TimeSlot.between("12:00", "16:00"), TimeSlot.between("20:00", "23:30"));
+        return new SplitSchedule(new TimeSlot(LocalTime.parse("12:00"), LocalTime.parse("16:00")), new TimeSlot(LocalTime.parse("20:00"), LocalTime.parse("23:30")));
     }
 
     private Schedule hospital() {
