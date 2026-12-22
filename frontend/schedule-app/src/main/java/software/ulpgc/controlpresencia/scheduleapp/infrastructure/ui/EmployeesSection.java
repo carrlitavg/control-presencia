@@ -14,7 +14,7 @@ import java.awt.*;
 
 public class EmployeesSection implements Section {
     private final EmployeeClient employees;
-    private final JTextField nameField = Theme.field("Nombre del empleado", 16);
+    private final JTextField nameField = Theme.field("Nombre del empleado");
     private final CardList list = new CardList();
 
     public EmployeesSection(EmployeeClient employees) {
@@ -28,6 +28,10 @@ public class EmployeesSection implements Section {
 
     @Override
     public void refresh() {
+        ErrorReporter.run(list, this::showEmployees);
+    }
+
+    private void showEmployees() {
         list.clear();
         employees.all().forEach(employee -> list.add(cardOf(employee)));
     }

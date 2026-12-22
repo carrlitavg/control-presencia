@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 public class TeamsSection implements Section {
     private final EmployeeClient employees;
-    private final JTextField nameField = Theme.field("Nombre del equipo", 16);
+    private final JTextField nameField = Theme.field("Nombre del equipo");
     private final CardList list = new CardList();
     private final RefreshingComboBox<Team> teamBox;
     private final RefreshingComboBox<Employee> employeeBox;
@@ -35,6 +35,10 @@ public class TeamsSection implements Section {
 
     @Override
     public void refresh() {
+        ErrorReporter.run(list, this::showTeams);
+    }
+
+    private void showTeams() {
         List<Employee> all = employees.all();
         teamBox.reload();
         employeeBox.reload();
@@ -68,7 +72,7 @@ public class TeamsSection implements Section {
 
     private void addMember() {
         if (teamBox.selected() == null || employeeBox.selected() == null) {
-            ErrorReporter.show(list, "Elige un equipo y una persona");
+            Theme.error(list, "Elige un equipo y una persona");
             return;
         }
         employees.addMember(teamBox.selected().id(), employeeBox.selected().id());
@@ -77,9 +81,9 @@ public class TeamsSection implements Section {
 
     private RoundPanel cardOf(Team team, List<Employee> all) {
         RoundPanel card = new RoundPanel();
-        card.add(left(Theme.label(team.name(), 16f, Font.BOLD, Theme.TEXT)));
+        card.add(Theme.left(Theme.label(team.name(), 16f, Font.BOLD, Theme.TEXT)));
         card.add(Box.createVerticalStrut(4));
-        card.add(left(Theme.label(membersOf(team, all), 14f, Font.PLAIN, Theme.MUTED)));
+        card.add(Theme.left(Theme.label(membersOf(team, all), 14f, Font.PLAIN, Theme.MUTED)));
         return card;
     }
 
@@ -87,11 +91,6 @@ public class TeamsSection implements Section {
         if (team.members().isEmpty()) {
             return "Sin miembros";
         }
-        return all.stream().filter(employee -> team.members().contains(employee.id())).map(Employee::name).collect(Collectors.joining(", "));
-    }
-
-    private JLabel left(JLabel label) {
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return label;
+        return "Miembros (" + team.members().size() + "): " + all.stream().filter(employee -> team.members().contains(employee.id())).map(Employee::name).collect(Collectors.joining(", "));
     }
 }

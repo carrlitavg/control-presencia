@@ -2,8 +2,8 @@ package software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui;
 
 import software.ulpgc.controlpresencia.scheduleapp.architecture.domain.InvalidScheduleException;
 import software.ulpgc.controlpresencia.scheduleapp.architecture.domain.RequestFailedException;
+import software.ulpgc.controlpresencia.uikit.Theme;
 
-import javax.swing.*;
 import java.awt.*;
 import java.time.DateTimeException;
 import java.util.List;
@@ -14,7 +14,7 @@ public class ErrorReporter {
         try {
             action.run();
         } catch (RequestFailedException | InvalidScheduleException | DateTimeException e) {
-            show(parent, e.getMessage());
+            Theme.error(parent, e.getMessage());
         }
     }
 
@@ -22,12 +22,8 @@ public class ErrorReporter {
         try {
             return source.get();
         } catch (RequestFailedException e) {
-            show(parent, e.getMessage());
+            Theme.error(parent, e.getMessage());
             return List.of();
         }
-    }
-
-    public static void show(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, "Algo ha fallado", JOptionPane.ERROR_MESSAGE);
     }
 }

@@ -47,8 +47,7 @@ public class SchedulesSection implements Section {
     }
 
     private JPanel holidayForm() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
-        panel.setOpaque(false);
+        JPanel panel = Theme.panel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         panel.add(Theme.subtitle("Festivo"));
         panel.add(holidayField);
         panel.add(Theme.button("Añadir festivo", Theme.ACCENT, () -> ErrorReporter.run(panel, this::addHoliday)));
@@ -57,7 +56,7 @@ public class SchedulesSection implements Section {
 
     private void addHoliday() {
         if (scheduleBox.selected() == null) {
-            ErrorReporter.show(preview, "Primero elige un horario");
+            Theme.error(preview, "Primero elige un horario");
             return;
         }
         schedules.addHoliday(scheduleBox.selected().id(), holidayField.date());
