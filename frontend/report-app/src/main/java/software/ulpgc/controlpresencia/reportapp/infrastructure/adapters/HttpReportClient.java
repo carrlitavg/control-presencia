@@ -20,6 +20,11 @@ public class HttpReportClient implements ReportClient {
     }
 
     @Override
+    public List<DailyReport> dailyReports(LocalDate date, ZoneId zone) {
+        return reportsFrom("/reports/daily/all?date=" + date + "&zone=" + HttpRequester.encoded(zone.getId()));
+    }
+
+    @Override
     public List<DailyReport> reportsOf(String employeeId, LocalDate from, LocalDate to, ZoneId zone) {
         return reportsFrom("/reports/period?employee=" + HttpRequester.encoded(employeeId) + "&" + queryOf(from, to, zone));
     }
@@ -42,7 +47,7 @@ public class HttpReportClient implements ReportClient {
 
     private DailyReport reportOf(JsonObject json) {
         return new DailyReport(json.get("employeeId").getAsString(), LocalDate.parse(json.get("date").getAsString()),
-                incidentsOf(json), durationOf(json, "worked"), durationOf(json, "balance"), durationOf(json, "timeChange"));
+                json.get("clockedIn").getAsBoolean(), incidentsOf(json), durationOf(json, "worked"), durationOf(json, "balance"), durationOf(json, "timeChange"));
     }
 
     private List<Incident> incidentsOf(JsonObject json) {

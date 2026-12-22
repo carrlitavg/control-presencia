@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.util.List;
 
 public interface ReportClient {
+    List<DailyReport> dailyReports(LocalDate date, ZoneId zone);
     List<DailyReport> reportsOf(String employeeId, LocalDate from, LocalDate to, ZoneId zone);
 
     List<DailyReport> reportsOfEveryone(LocalDate from, LocalDate to, ZoneId zone);
