@@ -33,17 +33,10 @@ public class ViewAllPeriodReportsEndPoint implements Handler {
     }
 
     private LocalDate dateOf(Context context, String name) {
-        return LocalDate.parse(required(context, name));
+        return LocalDate.parse(Parameters.required(context, name));
     }
 
     private ZoneId zoneOf(Context context) {
-        return ZoneId.of(required(context, "zone"));
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return ZoneId.of(Parameters.required(context, "zone"));
     }
 }

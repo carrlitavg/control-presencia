@@ -36,13 +36,6 @@ public class ViewDaySlotsEndPoint implements Handler {
     }
 
     private LocalDate dateOf(Context context) {
-        return LocalDate.parse(required(context, "date"));
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return LocalDate.parse(Parameters.required(context, "date"));
     }
 }

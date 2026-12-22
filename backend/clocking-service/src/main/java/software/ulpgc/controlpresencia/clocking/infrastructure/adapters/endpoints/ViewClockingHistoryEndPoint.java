@@ -16,15 +16,11 @@ public class ViewClockingHistoryEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        if (employeeOf(context) == null || employeeOf(context).isBlank()) {
+        try {
+            context.contentType("application/json").result(gson.toJson(useCase.execute(Parameters.required(context, "employee"))));
+        } catch (IllegalArgumentException e) {
             context.status(400);
-            context.result("Employee is required");
-            return;
+            context.result(e.getMessage());
         }
-        context.contentType("application/json").result(gson.toJson(useCase.execute(employeeOf(context))));
-    }
-
-    private String employeeOf(Context context) {
-        return context.queryParam("employee");
     }
 }

@@ -22,7 +22,7 @@ public class ViewAllDailyReportsEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.contentType("application/json").result(gson.toJson(useCase.execute(LocalDate.parse(required(context, "date")), zoneOf(context))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(LocalDate.parse(Parameters.required(context, "date")), zoneOf(context))));
         } catch (ServiceUnavailableException e) {
             context.status(503);
             context.result(e.getMessage());
@@ -33,13 +33,6 @@ public class ViewAllDailyReportsEndPoint implements Handler {
     }
 
     private ZoneId zoneOf(Context context) {
-        return ZoneId.of(required(context, "zone"));
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return ZoneId.of(Parameters.required(context, "zone"));
     }
 }

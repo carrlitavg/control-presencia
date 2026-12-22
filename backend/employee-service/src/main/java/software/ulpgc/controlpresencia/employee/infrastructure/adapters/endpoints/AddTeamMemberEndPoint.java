@@ -18,7 +18,7 @@ public class AddTeamMemberEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.contentType("application/json").result(gson.toJson(useCase.execute(idOf(context), required(context, "employee"))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(idOf(context), Parameters.required(context, "employee"))));
         } catch (TeamNotFoundException | EmployeeNotFoundException e) {
             context.status(404);
             context.result(e.getMessage());
@@ -30,12 +30,5 @@ public class AddTeamMemberEndPoint implements Handler {
 
     private String idOf(Context context) {
         return context.pathParam("id");
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
     }
 }

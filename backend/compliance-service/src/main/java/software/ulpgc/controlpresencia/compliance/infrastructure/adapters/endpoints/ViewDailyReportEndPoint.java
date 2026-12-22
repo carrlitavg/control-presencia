@@ -23,7 +23,7 @@ public class ViewDailyReportEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.contentType("application/json").result(gson.toJson(useCase.execute(required(context, "employee"), dateOf(context), zoneOf(context))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(Parameters.required(context, "employee"), dateOf(context), zoneOf(context))));
         } catch (ScheduleNotAssignedException e) {
             context.status(404);
             context.result(e.getMessage());
@@ -37,17 +37,10 @@ public class ViewDailyReportEndPoint implements Handler {
     }
 
     private LocalDate dateOf(Context context) {
-        return LocalDate.parse(required(context, "date"));
+        return LocalDate.parse(Parameters.required(context, "date"));
     }
 
     private ZoneId zoneOf(Context context) {
-        return ZoneId.of(required(context, "zone"));
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return ZoneId.of(Parameters.required(context, "zone"));
     }
 }

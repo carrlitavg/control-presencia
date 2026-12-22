@@ -23,7 +23,7 @@ public class ViewAssignedScheduleEndPoint implements Handler {
     @Override
     public void handle(Context context) {
         try {
-            context.contentType("application/json").result(gson.toJson(useCase.execute(required(context, "assignee"), dateOf(context))));
+            context.contentType("application/json").result(gson.toJson(useCase.execute(Parameters.required(context, "assignee"), dateOf(context))));
         } catch (ScheduleNotAssignedException | DateOutOfPeriodException e) {
             context.status(404);
             context.result(e.getMessage());
@@ -37,13 +37,6 @@ public class ViewAssignedScheduleEndPoint implements Handler {
     }
 
     private LocalDate dateOf(Context context) {
-        return LocalDate.parse(required(context, "date"));
-    }
-
-    private String required(Context context, String name) {
-        if (context.queryParam(name) == null || context.queryParam(name).isBlank()) {
-            throw new IllegalArgumentException(name + " is required");
-        }
-        return context.queryParam(name);
+        return LocalDate.parse(Parameters.required(context, "date"));
     }
 }

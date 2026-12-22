@@ -13,15 +13,11 @@ public class CreateTeamEndPoint implements Handler {
 
     @Override
     public void handle(Context context) {
-        if (nameOf(context) == null || nameOf(context).isBlank()) {
+        try {
+            context.result(useCase.execute(Parameters.required(context, "name")));
+        } catch (IllegalArgumentException e) {
             context.status(400);
-            context.result("Name is required");
-            return;
+            context.result(e.getMessage());
         }
-        context.result(useCase.execute(nameOf(context)));
-    }
-
-    private String nameOf(Context context) {
-        return context.queryParam("name");
     }
 }
