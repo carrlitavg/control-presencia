@@ -1,5 +1,6 @@
 package software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui;
 
+import software.ulpgc.controlpresencia.scheduleapp.architecture.model.TimeSlot;
 import software.ulpgc.controlpresencia.uikit.Theme;
 import software.ulpgc.controlpresencia.uikit.TimeField;
 
@@ -32,11 +33,11 @@ public class SlotRow extends JPanel {
         return this;
     }
 
-    public String token() {
+    public TimeSlot slot() {
         if (dayOff.isSelected()) {
-            return "libre";
+            return TimeSlot.DAY_OFF;
         }
-        return from.time() + "-" + to.time();
+        return new TimeSlot(from.time(), to.time());
     }
 
     private void showDayOff() {

@@ -1,6 +1,7 @@
 package software.ulpgc.controlpresencia.scheduleapp.infrastructure.ui;
 
 import software.ulpgc.controlpresencia.scheduleapp.architecture.model.ScheduleType;
+import software.ulpgc.controlpresencia.scheduleapp.architecture.model.TimeSlot;
 import software.ulpgc.controlpresencia.uikit.Theme;
 
 import javax.swing.*;
@@ -11,14 +12,12 @@ import java.util.List;
 
 public class SlotRows extends JPanel {
     private final List<SlotRow> rows = new ArrayList<>();
-    private final JPanel list = new JPanel();
+    private final JPanel list = Theme.column();
     private final JButton addDay = Theme.button("+ Añadir día", Theme.ACCENT, this::addShiftDay);
 
     public SlotRows() {
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        list.setOpaque(false);
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
         add(list);
         add(Box.createVerticalStrut(6));
         add(addDay);
@@ -42,8 +41,8 @@ public class SlotRows extends JPanel {
         repaint();
     }
 
-    public List<String> tokens() {
-        return rows.stream().map(SlotRow::token).toList();
+    public List<TimeSlot> slots() {
+        return rows.stream().map(SlotRow::slot).toList();
     }
 
     private void addShiftDay() {
