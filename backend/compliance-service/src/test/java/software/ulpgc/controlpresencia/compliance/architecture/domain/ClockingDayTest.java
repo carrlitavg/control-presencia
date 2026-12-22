@@ -43,7 +43,7 @@ class ClockingDayTest {
     @Test
     void an_in_without_out_should_be_pending_and_not_count_as_worked() {
         ClockingDay day = ClockingDay.of(MONDAY, List.of(in(11, 8)));
-        assertTrue(day.isPendingClockOut());
+        assertTrue(day.isClockedIn());
         assertEquals(List.of(), day.workPeriods());
     }
 

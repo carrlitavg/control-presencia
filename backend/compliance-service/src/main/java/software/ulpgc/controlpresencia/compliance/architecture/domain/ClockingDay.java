@@ -20,7 +20,7 @@ public record ClockingDay(List<Clocking> clockings) {
         return clockings.isEmpty();
     }
 
-    public boolean isPendingClockOut() {
+    public boolean isClockedIn() {
         return !isEmpty() && clockings.getLast().isIn();
     }
 
