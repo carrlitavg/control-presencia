@@ -19,6 +19,18 @@ public class HttpReader {
     }
 
     public HttpResponse<String> get(String path) {
+        HttpResponse<String> response = send(path);
+        if (response.statusCode() >= 500) {
+            throw new ServiceUnavailableException(address + " is not available");
+        }
+        return response;
+    }
+
+    public static String encoded(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private HttpResponse<String> send(String path) {
         try {
             return client.send(requestOf(path), HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
@@ -26,10 +38,6 @@ public class HttpReader {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    public static String encoded(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     private HttpRequest requestOf(String path) {
