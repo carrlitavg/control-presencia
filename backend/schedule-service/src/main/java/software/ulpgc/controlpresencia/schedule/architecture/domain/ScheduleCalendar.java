@@ -19,8 +19,16 @@ public record ScheduleCalendar(String name, Schedule schedule, List<WorkingDayRu
         return new ScheduleCalendar(name, schedule, rulesWith(rule));
     }
 
+    public boolean isComplete() {
+        return name != null && !name.isBlank() && schedule != null && schedule.isComplete() && rules != null && areRulesComplete();
+    }
+
     private List<WorkingDayRule> rulesWith(WorkingDayRule rule) {
         return Stream.concat(rules.stream(), Stream.of(rule)).toList();
+    }
+
+    private boolean areRulesComplete() {
+        return rules.stream().allMatch(rule -> rule != null && rule.isComplete());
     }
 
     private boolean isWorkingDay(LocalDate date) {

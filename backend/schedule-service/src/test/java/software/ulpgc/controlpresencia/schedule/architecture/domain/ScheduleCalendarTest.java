@@ -6,7 +6,9 @@ import software.ulpgc.controlpresencia.schedule.architecture.model.Schedule;
 import software.ulpgc.controlpresencia.schedule.architecture.model.TimeSlot;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,16 +38,31 @@ class ScheduleCalendarTest {
         assertEquals("Oficina", calendarWith(List.of()).add(forbidding()).name());
     }
 
+    @Test
+    void should_be_complete_with_name_slots_and_rules() {
+        assertTrue(calendarWith(List.of()).isComplete());
+    }
+
+    @Test
+    void should_not_be_complete_when_something_is_missing() {
+        assertFalse(new ScheduleCalendar(" ", office(), List.of()).isComplete());
+        assertFalse(new ScheduleCalendar("Oficina", null, List.of()).isComplete());
+        assertFalse(new ScheduleCalendar("Oficina", new ContinuousSchedule(null), List.of()).isComplete());
+        assertFalse(new ScheduleCalendar("Oficina", office(), null).isComplete());
+        assertFalse(calendarWith(List.of(new HolidaysRule(null))).isComplete());
+        assertFalse(calendarWith(List.of(new DaysOfWeekRule(null))).isComplete());
+    }
+
     private ScheduleCalendar calendarWith(List<WorkingDayRule> rules) {
         return new ScheduleCalendar("Oficina", office(), rules);
     }
 
     private WorkingDayRule allowing() {
-        return date -> true;
+        return new HolidaysRule(Set.of());
     }
 
     private WorkingDayRule forbidding() {
-        return date -> false;
+        return new HolidaysRule(Set.of(monday()));
     }
 
     private Schedule office() {
@@ -53,7 +70,7 @@ class ScheduleCalendarTest {
     }
 
     private TimeSlot morning() {
-        return TimeSlot.between("08:00", "15:00");
+        return new TimeSlot(LocalTime.parse("08:00"), LocalTime.parse("15:00"));
     }
 
     private LocalDate monday() {

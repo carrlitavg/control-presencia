@@ -9,4 +9,9 @@ public record DaysOfWeekRule(Set<DayOfWeek> days) implements WorkingDayRule {
     public boolean allows(LocalDate date) {
         return days.contains(date.getDayOfWeek());
     }
+
+    @Override
+    public boolean isComplete() {
+        return days != null;
+    }
 }

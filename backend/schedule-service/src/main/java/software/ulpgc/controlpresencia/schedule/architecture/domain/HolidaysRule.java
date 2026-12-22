@@ -8,4 +8,9 @@ public record HolidaysRule(Set<LocalDate> holidays) implements WorkingDayRule {
     public boolean allows(LocalDate date) {
         return !holidays.contains(date);
     }
+
+    @Override
+    public boolean isComplete() {
+        return holidays != null;
+    }
 }

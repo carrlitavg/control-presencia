@@ -29,12 +29,12 @@ public class DefineScheduleEndPoint implements Handler {
     }
 
     private ScheduleCalendar calendarOf(Context context) {
-        return named(gson.fromJson(context.body(), ScheduleCalendar.class));
+        return complete(gson.fromJson(context.body(), ScheduleCalendar.class));
     }
 
-    private ScheduleCalendar named(ScheduleCalendar calendar) {
-        if (calendar == null || calendar.name() == null || calendar.name().isBlank()) {
-            throw new IllegalArgumentException("Name is required");
+    private ScheduleCalendar complete(ScheduleCalendar calendar) {
+        if (calendar == null || !calendar.isComplete()) {
+            throw new IllegalArgumentException("The schedule needs a name, its slots and its rules");
         }
         return calendar;
     }
