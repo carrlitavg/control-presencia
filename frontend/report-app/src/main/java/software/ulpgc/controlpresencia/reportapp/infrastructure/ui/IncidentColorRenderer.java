@@ -8,9 +8,9 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 
 public class IncidentColorRenderer extends DefaultTableCellRenderer {
-    public static final Color GREEN = new Color(222, 244, 230);
-    public static final Color ORANGE = new Color(253, 237, 213);
-    public static final Color RED = new Color(251, 222, 222);
+    private static final Color GREEN = new Color(222, 244, 230);
+    private static final Color ORANGE = new Color(253, 237, 213);
+    private static final Color RED = new Color(251, 222, 222);
 
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
