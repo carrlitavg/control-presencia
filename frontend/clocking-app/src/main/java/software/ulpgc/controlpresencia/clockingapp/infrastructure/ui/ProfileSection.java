@@ -62,7 +62,7 @@ public class ProfileSection implements Section {
     private void showDetails(List<String> teams) {
         teamsLabel.setText(textOf(teams));
         scheduleLabel.setText(message.today(session.employee()));
-        countLabel.setText(clockings.historyOf(session.employee().id()).size() + " fichajes registrados");
+        countLabel.setText("Fichajes registrados: " + clockings.historyOf(session.employee().id()).size());
     }
 
     private String textOf(List<String> teams) {
