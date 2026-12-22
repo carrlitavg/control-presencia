@@ -17,6 +17,13 @@ public class ReportText {
                 .orElse(employeeId);
     }
 
+    public static String presenceOf(DailyReport report) {
+        if (report.clockedIn()) {
+            return "Presente";
+        }
+        return "Fuera";
+    }
+
     public static String incidentsOf(DailyReport report) {
         if (report.incidents().isEmpty()) {
             return "Sin incidencias";
