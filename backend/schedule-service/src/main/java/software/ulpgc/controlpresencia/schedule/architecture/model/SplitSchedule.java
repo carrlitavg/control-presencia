@@ -11,6 +11,10 @@ public record SplitSchedule(TimeSlot first, TimeSlot second) implements Schedule
 
     @Override
     public boolean isComplete() {
-        return first != null && first.isComplete() && second != null && second.isComplete();
+        return isSlotComplete(first) && isSlotComplete(second);
+    }
+
+    private boolean isSlotComplete(TimeSlot slot) {
+        return slot != null && slot.isComplete();
     }
 }
