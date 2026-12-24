@@ -3,9 +3,11 @@ package software.ulpgc.controlpresencia.compliance.architecture.domain;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresencia.compliance.architecture.model.Clocking;
 import software.ulpgc.controlpresencia.compliance.architecture.model.ClockingType;
+import software.ulpgc.controlpresencia.timechange.architecture.model.PlannedPeriod;
 import software.ulpgc.controlpresencia.timechange.architecture.model.WorkPeriod;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -45,6 +47,22 @@ class ClockingDayTest {
         ClockingDay day = ClockingDay.of(MONDAY, List.of(in(11, 8)));
         assertTrue(day.isClockedIn());
         assertEquals(List.of(), day.workPeriods());
+    }
+
+    @Test
+    void should_keep_only_the_clockings_of_a_planned_period() {
+        ClockingDay day = ClockingDay.of(MONDAY, List.of(in(11, 10), out(11, 14), in(11, 17), out(11, 21)));
+        assertEquals(List.of(in(11, 17), out(11, 21)), day.during(planned(16, 22)).clockings());
+    }
+
+    @Test
+    void an_in_without_out_should_belong_to_the_planned_period() {
+        ClockingDay day = ClockingDay.of(MONDAY, List.of(in(11, 17)));
+        assertEquals(List.of(in(11, 17)), day.during(planned(16, 22)).clockings());
+    }
+
+    private static PlannedPeriod planned(int start, int end) {
+        return new PlannedPeriod(MONDAY, LocalTime.of(start, 0), LocalTime.of(end, 0), CANARY);
     }
 
     private static Clocking in(int day, int hour) {
