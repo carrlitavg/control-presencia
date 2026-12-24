@@ -16,7 +16,7 @@ public class LateRule implements IncidentRule {
 
     @Override
     public boolean detects(List<PlannedPeriod> planned, ClockingDay day, ZonedDateTime now) {
-        return !planned.isEmpty() && !day.isEmpty() && day.firstIn().isAfter(deadline(planned));
+        return planned.stream().anyMatch(period -> isLate(period, day.during(period)));
     }
 
     @Override
@@ -24,7 +24,11 @@ public class LateRule implements IncidentRule {
         return Incident.Late;
     }
 
-    private ZonedDateTime deadline(List<PlannedPeriod> planned) {
-        return planned.getFirst().toWorkPeriod().start().plus(tolerance);
+    private boolean isLate(PlannedPeriod period, ClockingDay attended) {
+        return !attended.isEmpty() && attended.firstIn().isAfter(deadline(period));
+    }
+
+    private ZonedDateTime deadline(PlannedPeriod period) {
+        return period.toWorkPeriod().start().plus(tolerance);
     }
 }
