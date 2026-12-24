@@ -12,7 +12,15 @@ public record ShiftSchedule(LocalDate start, List<Schedule> rotation) implements
 
     @Override
     public boolean isComplete() {
-        return start != null && rotation != null && !rotation.isEmpty() && rotation.stream().allMatch(day -> day != null && day.isComplete());
+        return start != null && hasDays() && rotation.stream().allMatch(this::isDayComplete);
+    }
+
+    private boolean hasDays() {
+        return rotation != null && !rotation.isEmpty();
+    }
+
+    private boolean isDayComplete(Schedule day) {
+        return day != null && day.isComplete();
     }
 
     private int positionOn(LocalDate date) {
