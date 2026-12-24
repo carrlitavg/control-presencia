@@ -9,7 +9,7 @@ import java.util.List;
 public class AbsentRule implements IncidentRule {
     @Override
     public boolean detects(List<PlannedPeriod> planned, ClockingDay day, ZonedDateTime now) {
-        return !planned.isEmpty() && day.isEmpty() && plannedStart(planned).isBefore(now);
+        return planned.stream().anyMatch(period -> hasStarted(period, now) && day.during(period).isEmpty());
     }
 
     @Override
@@ -17,7 +17,7 @@ public class AbsentRule implements IncidentRule {
         return Incident.Absent;
     }
 
-    private ZonedDateTime plannedStart(List<PlannedPeriod> planned) {
-        return planned.getFirst().toWorkPeriod().start();
+    private boolean hasStarted(PlannedPeriod period, ZonedDateTime now) {
+        return period.toWorkPeriod().start().isBefore(now);
     }
 }
