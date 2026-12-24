@@ -9,7 +9,7 @@ import java.util.List;
 public class PendingClockOutRule implements IncidentRule {
     @Override
     public boolean detects(List<PlannedPeriod> planned, ClockingDay day, ZonedDateTime now) {
-        return day.isClockedIn() && (planned.isEmpty() || plannedEnd(planned).isBefore(now));
+        return day.isClockedIn() && planned.stream().allMatch(period -> hasEnded(period, now));
     }
 
     @Override
@@ -17,7 +17,7 @@ public class PendingClockOutRule implements IncidentRule {
         return Incident.PendingClockOut;
     }
 
-    private ZonedDateTime plannedEnd(List<PlannedPeriod> planned) {
-        return planned.getLast().toWorkPeriod().end();
+    private boolean hasEnded(PlannedPeriod period, ZonedDateTime now) {
+        return period.toWorkPeriod().end().isBefore(now);
     }
 }
