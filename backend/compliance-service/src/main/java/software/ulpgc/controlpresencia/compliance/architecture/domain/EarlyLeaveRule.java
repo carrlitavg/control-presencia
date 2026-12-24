@@ -9,8 +9,7 @@ import java.util.List;
 public class EarlyLeaveRule implements IncidentRule {
     @Override
     public boolean detects(List<PlannedPeriod> planned, ClockingDay day, ZonedDateTime now) {
-        return !planned.isEmpty() && !day.isEmpty() && !day.isClockedIn()
-                && plannedEnd(planned).isBefore(now) && day.lastOut().isBefore(plannedEnd(planned));
+        return planned.stream().anyMatch(period -> hasEnded(period, now) && leavesEarly(period, day.during(period)));
     }
 
     @Override
@@ -18,7 +17,11 @@ public class EarlyLeaveRule implements IncidentRule {
         return Incident.EarlyLeave;
     }
 
-    private ZonedDateTime plannedEnd(List<PlannedPeriod> planned) {
-        return planned.getLast().toWorkPeriod().end();
+    private boolean hasEnded(PlannedPeriod period, ZonedDateTime now) {
+        return period.toWorkPeriod().end().isBefore(now);
+    }
+
+    private boolean leavesEarly(PlannedPeriod period, ClockingDay attended) {
+        return !attended.isEmpty() && !attended.isClockedIn() && attended.lastOut().isBefore(period.toWorkPeriod().end());
     }
 }
